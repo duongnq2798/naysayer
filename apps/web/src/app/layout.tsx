@@ -33,12 +33,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <header className="sticky top-0 z-10 border-b border-line bg-bg">
           <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link href="/" className="stamp-voice text-[26px] tracking-wide text-ink" aria-label="Naysayer home">
+            <Link href="/" className="stamp-voice text-[22px] tracking-wide text-ink sm:text-[26px]" aria-label="Naysayer home">
               NAY<span className="text-nay">/</span>SAYER
             </Link>
-            <nav aria-label="Main" className="flex gap-1 text-[14px] sm:gap-2">
+            <nav aria-label="Main" className="flex text-[13px] sm:gap-2 sm:text-[14px]">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded px-2 py-1.5 text-muted hover:bg-surface-2 hover:text-ink">
+                <Link key={n.href} href={n.href} className="rounded px-1.5 py-1.5 text-muted hover:bg-surface-2 hover:text-ink sm:px-2">
                   {n.label}
                 </Link>
               ))}

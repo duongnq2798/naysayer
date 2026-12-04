@@ -60,7 +60,10 @@ export async function decide(
   const rn = reasonName(merged.reason);
 
   // Anchor on HCS BEFORE signing / settling: the signature commits to this sequence number.
-  const hcs = await cfg.writer.submit(cfg.topics.verdicts, {
+  // The reasoning goes on the ledger too, so a ruling can be read and shared without trusting our server.
+  // One HCS chunk is 1,024 bytes: the rationale is trimmed until the message fits.
+  const firstFail = checks.checks.find((c) => !c.ok);
+  const base = {
     v: 1,
     t: "verdict",
     id,
@@ -74,9 +77,13 @@ export async function decide(
     c: merged.codes,
     crit: criticTag,
     a: actionSummary(it),
+    d: firstFail ? firstFail.detail.slice(0, 200) : undefined,
     px: opts.price,
     ts: issuedAt,
-  });
+  };
+  let cr = critic.status === "ok" ? critic.out.rationale.slice(0, 300) : undefined;
+  while (cr && Buffer.byteLength(JSON.stringify({ ...base, cr }), "utf8") > 1000) cr = cr.slice(0, Math.max(0, cr.length - 40));
+  const hcs = await cfg.writer.submit(cfg.topics.verdicts, { ...base, cr: cr || undefined });
 
   const verdict = {
     intentHash: ih,

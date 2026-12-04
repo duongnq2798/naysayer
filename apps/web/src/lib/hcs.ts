@@ -29,6 +29,8 @@ export type Verdict = {
   c: number[];
   crit: string;
   a?: string;
+  cr?: string;
+  d?: string;
   px: string;
 };
 
@@ -121,4 +123,14 @@ export async function fetchNetworkFees(init?: RequestInit): Promise<{ tinybar: n
     pages++;
   }
   return { tinybar, count, complete: !url };
+}
+
+export async function fetchVerdict(seq: number, init?: RequestInit): Promise<Verdict | null> {
+  const r = await fetch(`${CONFIG.mirror}/api/v1/topics/${CONFIG.verdictsTopic}/messages/${seq}`, init);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`Mirror Node responded ${r.status}`);
+  const m = (await r.json()) as MirrorMsg;
+  const j = decode(m.message) as any;
+  if (!j || j.t !== "verdict") return null;
+  return { ...j, seq: m.sequence_number, consensus: m.consensus_timestamp } as Verdict;
 }

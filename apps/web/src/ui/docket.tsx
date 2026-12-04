@@ -61,6 +61,12 @@ function Motion({ v, isNew }: { v: Verdict; isNew: boolean }) {
             {v.g ? "Ruling: granted. Every check passed and the critic did not object." : `Ruling: denied. ${reasonText[NAME_BY_CODE[v.r] ?? "CRITIC_REFUSED"]}`}
           </p>
           <dl className="mono mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-[12.5px] sm:grid-cols-[8rem_1fr]">
+            <dt className="text-muted">full ruling</dt>
+            <dd>
+              <a className="underline underline-offset-2" href={`/ruling/${v.seq}`}>
+                open ruling № {String(v.seq).padStart(4, "0")} (shareable page)
+              </a>
+            </dd>
             <dt className="text-muted">record</dt>
             <dd>
               <a className="underline underline-offset-2" href={`${CONFIG.hashscan}/topic/${CONFIG.verdictsTopic}/message/${v.seq}`} target="_blank" rel="noreferrer">

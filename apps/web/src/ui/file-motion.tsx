@@ -106,6 +106,10 @@ export function FileMotion() {
                 <a className="underline underline-offset-2" href={result.hcs.url} target="_blank" rel="noreferrer">
                   ruling № {String(result.hcs.seq).padStart(4, "0")} on Hedera Consensus Service
                 </a>{" "}
+                ·{" "}
+                <a className="underline underline-offset-2" href={`/ruling/${result.hcs.seq}`}>
+                  open the shareable ruling page
+                </a>{" "}
                 · it appears in the docket below within a few seconds
               </p>
             </div>

@@ -36,9 +36,9 @@ One image: **an agent pays a cent and gets a red NAY stamped on its request, and
 
 | # | Weakness | Fix | Who |
 |---|---|---|---|
-| 1 | A judge cannot file a motion from the site | "File a motion" on the home page: three preset motions, ruled on live, labelled as free demo rulings | AI (done next) |
+| 1 | A judge cannot file a motion from the site | **Fixed Dec 4:** "File a motion" on the home page, three preset motions ruled on live and labelled as free demo rulings | done |
 | 2 | No outside revenue | Publish to npm, post the three-line snippet in the event channels, offer to integrate for other teams | Builder (npm login, posting) |
-| 3 | Rulings take 8–12 s | Run the critic and the pool quote in parallel; skip the critic when the checks already deny on a hard rule | AI |
+| 3 | Rulings took 8–12 s | **Improved Dec 4:** reads run in parallel, the critic is skipped when a hard rule denies and there is no untrusted text, the books line is written after the response. Measured 4.3–8.6 s | done |
 | 4 | Double charge on retry | Idempotency key from the payment payload | AI |
 | 5 | "Pays for its own inputs" is off-chain only | Find or stand up one paid on-chain input; otherwise keep saying it honestly | Open |
 | 6 | Evidence page is hand-written | Generator script from the ledger | AI |

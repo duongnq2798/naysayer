@@ -10,7 +10,7 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 ## Product
 - Two intent kinds only: exact-in swap on one pair (WHBAR/USDC) and transfer.
 - The vault supports one oracle-priced pair per deployment.
-- Rulings take about 8–12 seconds (target was 4). Most of it is the HCS receipt, the critic call and settlement.
+- Rulings take about 4–9 seconds through the public API (measured on three demo rulings after parallelising the reads; the target was 4). Paid rulings add settlement time.
 - A retried request is charged again (no idempotency key).
 - The default mandate for callers without a vault is fixed in code; overrides are limited to oracle age, slippage and drift bounds.
 - The first eight rulings on the ledger have no action summary (the field was added at seq 9), and two Tachi rulings show the recipient as a Hedera-style ID. Ledger entries cannot be edited.

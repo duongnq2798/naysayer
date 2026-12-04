@@ -13,6 +13,7 @@ import { cors } from "hono/cors";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
+import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 import { HEDERA_TESTNET, IntentSchema, NAYSAYER_DEPLOYMENT, Reason, idToAddress, reasonName } from "@naysayer/core";
 import { HcsWriter, VerdictSigner, decide, impliedOut, readOracle, type GuardVerdict } from "@naysayer/guard";
@@ -122,9 +123,12 @@ app.post("/v1/verdict", async (c) => {
     s.verdict = v;
     if (v.critic.costUsd > 0) {
       // Inference is paid off chain in USD: recorded as a cost line with the estimate method (token usage x list price).
-      await writer
-        .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (off-chain, tokens x list price)`, ref: `verdict:${v.hcs.seq}` })
-        .catch((e) => console.error("books cost write failed", e));
+      // Written after the response is sent (the platform keeps the function alive for it), so the caller does not wait.
+      waitUntil(
+        writer
+          .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (off-chain, tokens x list price)`, ref: `verdict:${v.hcs.seq}` })
+          .catch((e) => console.error("books cost write failed", e)),
+      );
     }
     return c.json({ ...v, payer, price: PRICE_TAG, internal: OWN_ACCOUNTS.has(payer) });
   } catch (e) {
@@ -167,9 +171,11 @@ app.post("/v1/demo", async (c) => {
   try {
     const v = await decide({ writer, signer, topics }, IntentSchema.parse(raw), { caller: "demo:web", price: "0@demo" });
     if (v.critic.costUsd > 0) {
-      await writer
-        .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (demo ruling, off-chain estimate)`, ref: `verdict:${v.hcs.seq}` })
-        .catch(() => {});
+      waitUntil(
+        writer
+          .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (demo ruling, off-chain estimate)`, ref: `verdict:${v.hcs.seq}` })
+          .catch(() => {}),
+      );
     }
     return c.json({ ...v, demo: true, memo: raw.memo });
   } catch (e) {

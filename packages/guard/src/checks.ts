@@ -130,7 +130,11 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
   const add = (code: number, name: string, ok: boolean, detail: string) => checks.push({ code, name, ok, detail });
   const isSwap = it.kind === "SWAP_EXACT_IN";
 
-  const tokens = await Promise.all([it.tokenIn, ...(isSwap ? [it.tokenOut] : [])].map(tokenMeta));
+  // Independent network reads start together (Mirror Node metadata, oracle, pool quote): latency is the slowest, not the sum.
+  const tokensP = Promise.all([it.tokenIn, ...(isSwap ? [it.tokenOut] : [])].map(tokenMeta));
+  const oracleP = readOracle().catch(() => null);
+  const quoteP = isSwap ? quote(it) : Promise.resolve(null);
+  const tokens = await tokensP;
   for (const t of tokens) {
     if (looksLikeInjection(`${t.name} ${t.symbol} ${t.memo ?? ""}`)) signals.push(`token ${t.id ?? t.address} metadata contains instruction-like text`);
   }
@@ -138,12 +142,10 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
 
   let oracle: CheckResult["oracle"];
   let answer = 0n;
-  try {
-    const o = await readOracle();
+  const o = await oracleP;
+  if (o) {
     answer = o.answer;
     oracle = { price: o.price, updatedAt: o.updatedAt, ageSec: o.ageSec };
-  } catch {
-    /* handled below */
   }
 
   let source: CheckResult["source"] = "default-mandate";
@@ -189,7 +191,7 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
   let q: CheckResult["quote"];
   if (isSwap && answer > 0n) {
     const implied = impliedOut(it.tokenIn, it.tokenOut, it.amountIn, answer);
-    const out = implied > 0n ? await quote(it) : null;
+    const out = implied > 0n ? await quoteP : null;
     if (implied > 0n && out !== null) {
       const driftBps = Number(((out - implied) * 10_000n) / implied); // negative = pool pays less than the oracle
       q = { amountOut: out.toString(), impliedOut: implied.toString(), driftBps };

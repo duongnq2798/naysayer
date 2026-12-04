@@ -14,7 +14,7 @@ export type CriticOut = z.infer<typeof CriticOut>;
 
 export type CriticResult =
   | { status: "ok"; model: string; out: CriticOut; usage: { input: number; output: number }; costUsd: number }
-  | { status: "unavailable" | "invalid"; model: string; reason: string; costUsd: number };
+  | { status: "unavailable" | "invalid" | "skipped"; model: string; reason: string; costUsd: number };
 
 const MODELS = { fast: "claude-haiku-5-5", deep: "claude-sonnet-5-5" } as const;
 // $ per 1M tokens (input, output), from the published price list.
@@ -39,6 +39,8 @@ function fence(s: string) {
 
 export async function runCritic(it: Intent, r: CheckResult, client?: Anthropic): Promise<CriticResult> {
   const model = riskSignalFired(r, it) ? MODELS.deep : MODELS.fast;
+  // A hard rule already denies and there is no untrusted text to read: the critic could only agree, so skip the call.
+  if (!r.granted && r.signals.length === 0 && !it.memo) return { status: "skipped", model, reason: "a deterministic rule already denies; nothing for the critic to add", costUsd: 0 };
   if (!client && !process.env.ANTHROPIC_API_KEY) return { status: "unavailable", model, reason: "no API key configured", costUsd: 0 };
   const c = client ?? new Anthropic();
   const facts = {

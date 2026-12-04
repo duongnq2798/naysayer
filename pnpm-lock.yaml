@@ -110,6 +110,15 @@ importers:
       '@naysayer/guard':
         specifier: workspace:*
         version: link:../packages/guard
+      '@x402/core':
+        specifier: ^2.33.0
+        version: 2.33.0
+      '@x402/fetch':
+        specifier: ^2.33.0
+        version: 2.33.0
+      '@x402/hedera':
+        specifier: ^2.33.0
+        version: 2.33.0(protobufjs@8.6.6)
       dotenv:
         specifier: ^17.0.0
         version: 17.4.2

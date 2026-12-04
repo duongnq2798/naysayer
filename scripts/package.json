@@ -9,13 +9,17 @@
     "3:topics": "tsx 03-topics.ts",
     "4:fund": "tsx 04-fund-vault.ts 10",
     "5:decisions": "tsx 05-first-decisions.ts both",
-    "day1": "pnpm 1:accounts && pnpm 2:vault && pnpm 3:topics && pnpm 4:fund && pnpm 5:decisions"
+    "day1": "pnpm 1:accounts && pnpm 2:vault && pnpm 3:topics && pnpm 4:fund && pnpm 5:decisions",
+    "6:paid": "tsx 06-paid-verdict.ts"
   },
   "dependencies": {
     "@naysayer/core": "workspace:*",
     "@hiero-ledger/sdk": "^2.91.0",
     "dotenv": "^17.0.0",
     "viem": "^2.58.0",
-    "@naysayer/guard": "workspace:*"
+    "@naysayer/guard": "workspace:*",
+    "@x402/core": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "@x402/hedera": "^2.33.0"
   }
 }

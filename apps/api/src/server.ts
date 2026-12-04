@@ -135,7 +135,8 @@ app.post("/v1/verdict", async (c) => {
 });
 
 app.get("/v1/health", async (c) => {
-  const oracle = await readOracle().catch(() => null);
+  const o = await readOracle().catch(() => null);
+  const oracle = o ? { feed: "Chainlink HBAR/USD", price: o.price, updatedAt: o.updatedAt, ageSec: o.ageSec } : null;
   return c.json({
     ok: true,
     network: HEDERA_TESTNET.x402.network,

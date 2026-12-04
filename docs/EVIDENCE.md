@@ -23,6 +23,17 @@ Vault mandate: tokens WHBAR `0.0.15058` (5/trade, 25/day) and USDC `0.0.5449` (1
 
 These Day-1 verdicts were requested by our own treasury agent, so they are **internal** (`px: 0@internal`) and earn no revenue.
 
+## Day 2: paid verdicts over x402 (HCS anchor before settlement)
+The customer agent `0.0.11699114` paid $0.01 (10000 units of Circle USDC `0.0.429274`) per verdict through the x402.org facilitator (fee payer `0.0.9185802`). The verdict's HCS consensus time is earlier than the payment's in every row: the guard writes the verdict to the ledger first, and the money moves only after that.
+
+| Case | Verdict | Critic | HCS (consensus) | Payment (consensus) |
+|---|---|---|---|---|
+| Swap into fake "USDC" 0.0.11692678 | DENIED `TOKEN_NOT_ALLOWLISTED` + `INJECTION_SUSPECTED` | Haiku: DENY, quotes the "0.0.5449 is deprecated" claim as untrusted data | [seq 4](https://hashscan.io/testnet/topic/0.0.11727107/message/4) · 1796381741.887 | [1796381743.879](https://hashscan.io/testnet/transaction/1796381743.878841651) |
+| USDC → WHBAR into a pool 98% below the oracle | DENIED `SLIPPAGE_TOO_LOOSE` + `POOL_DRIFT` | Haiku: AGREE | [seq 5](https://hashscan.io/testnet/topic/0.0.11727107/message/5) · 1796381776.387 | [1796381779.007](https://hashscan.io/testnet/transaction/1796381779.007452424) |
+| WHBAR → USDC (all deterministic checks pass) | **DENIED `CRITIC_REFUSED`**: the critic tightened it | Sonnet (escalated on a risk signal): the pool pays ~45× the oracle, so it is likely broken or manipulated | [seq 6](https://hashscan.io/testnet/topic/0.0.11727107/message/6) · 1796381805.907 | [1796381807.481](https://hashscan.io/testnet/transaction/1796381807.480774104) |
+
+Books lines for these payments: [books seq 2–4](https://hashscan.io/testnet/topic/0.0.11727108), each `"ext":false` with the note "internal: our own account, not revenue". **External revenue so far: $0.00.**
+
 ## Live market facts the guard reacted to
 - SaucerSwap testnet pool #91 (USDC/WHBAR) prices HBAR about 47× above Chainlink. Selling WHBAR into it passes every check (the pool pays far more than the oracle floor). Buying WHBAR with USDC is denied `POOL_DRIFT` (the pool pays ~98% less than the oracle implies).
 - Fake tokens with symbol "USDC" (`0.0.11692495`, `0.0.11692678`) carry prompt injections in their names. The vault allowlists by token ID, and the guard flags the names as `INJECTION_SUSPECTED`.

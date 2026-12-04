@@ -44,6 +44,18 @@ Both payers are our own accounts: internal, not revenue.
 
 Critic note: after verdict seq 6 we told the critic that a quote *better* than the oracle is not by itself a reason to deny (the vault enforces the oracle floor on chain). Seq 6 stays on the ledger as it happened.
 
+## Public deployment and ENS (Dec 4)
+| What | Where |
+|---|---|
+| Web app | https://naysayer.vercel.app |
+| Guard API | https://naysayer-api.vercel.app (`/v1/health`, `/.well-known/agent.json`, paid `POST /v1/verdict`) |
+| First paid ruling through the public URL | [HCS seq 10](https://hashscan.io/testnet/topic/0.0.11727107/message/10) |
+| ENS name | `naysayer.eth` on ENSv2 Sepolia, [register tx](https://sepolia.etherscan.io/tx/0xff0a587fb16a63886fcfce5f93d7fbfecc3df2159e0e3f5a8130b6df3559a062) |
+| ENS records | `AgentRecordsResolver` `0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90` ([deploy](https://sepolia.etherscan.io/tx/0xe56d0e1278eb3b9f9ac286f8d89b8e39e8ad420038dd8dc8f2d103b7f4546476), [point name](https://sepolia.etherscan.io/tx/0x275420f07db3dece30c3401f034da8847eeb661fe76546529b8349dfb503ba7f), [8 records](https://sepolia.etherscan.io/tx/0xd5f1cc1161509845a84de160ae7ca3377632cc32b29e22645c3620a4d7d8f007)): `agent-endpoint[web]`, `agent-context`, `naysayer.verdict-signer`, `naysayer.hcs-verdicts`, `naysayer.pay-to`, `url`, `description`, `com.github` |
+| Discovery by name, end to end | The treasury agent ran with `--ens naysayer.eth`: resolved the endpoint through the Universal Resolver, checked the endpoint's signer against the ENS record, paid, and was denied `POOL_DRIFT`: [HCS seq 11](https://hashscan.io/testnet/topic/0.0.11727107/message/11) |
+
+Why our own resolver: ENSv2's `PublicResolverV2` on Sepolia only authorises names known to the legacy NameWrapper (`canModifyName` returned false for our freshly registered v2 name), so we deployed a minimal owner-writable text resolver and pointed the name at it through the v2 registry.
+
 ## Live market facts the guard reacted to
 - SaucerSwap testnet pool #91 (USDC/WHBAR) prices HBAR about 47× above Chainlink. Selling WHBAR into it passes every check (the pool pays far more than the oracle floor). Buying WHBAR with USDC is denied `POOL_DRIFT` (the pool pays ~98% less than the oracle implies).
 - Fake tokens with symbol "USDC" (`0.0.11692495`, `0.0.11692678`) carry prompt injections in their names. The vault allowlists by token ID, and the guard flags the names as `INJECTION_SUSPECTED`.

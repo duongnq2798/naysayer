@@ -12,6 +12,8 @@ const deployed = [
   ["Naysayer account (receives fees)", CONFIG.naysayerAccount, `${H}/account/${CONFIG.naysayerAccount}`],
   ["Treasury agent (vault executor)", "0.0.11699113", `${H}/account/0.0.11699113`],
   ["Verdict signer (EIP-712)", CONFIG.signer, ""],
+  ["ENS name (ENSv2, Sepolia)", "naysayer.eth · registered", "https://sepolia.etherscan.io/tx/0xff0a587fb16a63886fcfce5f93d7fbfecc3df2159e0e3f5a8130b6df3559a062"],
+  ["ENS agent records resolver", "0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90 · 8 records", "https://sepolia.etherscan.io/tx/0xd5f1cc1161509845a84de160ae7ca3377632cc32b29e22645c3620a4d7d8f007"],
 ] as const;
 
 const moments = [
@@ -19,6 +21,7 @@ const moments = [
   ["Granted swap, verdict checked on chain", "2 WHBAR → 4.585080 USDC through SaucerSwap V2. The vault recovered Naysayer’s signature before swapping.", `${H}/transaction/0x21f8bd8432a8d2d1ab621426be900e9021fcb851965f9a402413541a12c65443`, ruling(3)],
   ["Paid ruling: ledger first, money second", "$0.01 over x402. HCS consensus 1796381741.887, payment consensus 1796381743.879.", `${H}/transaction/1796381743.878841651`, ruling(4)],
   ["The critic tightens an all-pass trade", "Every deterministic check passed; the Claude critic still denied it (pool paying 45× the oracle).", `${H}/transaction/1796381807.480774104`, ruling(6)],
+  ["Found by name, then paid", "The treasury agent resolved naysayer.eth on ENS, checked the signer record, paid through the public API and was denied POOL_DRIFT.", "", ruling(11)],
   ["An autonomous agent is told no", "The treasury agent proposed buying WHBAR; denied POOL_DRIFT; it did not trade.", "", ruling(8)],
 ] as const;
 

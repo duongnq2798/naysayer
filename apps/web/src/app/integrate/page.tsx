@@ -1,5 +1,8 @@
 import { PageHead, Ext } from "@/ui/page-head";
 import { CONFIG } from "@/lib/hcs";
+import { ENS_NAME, resolveAgentRecords } from "@/lib/ens";
+
+export const revalidate = 60;
 
 export const metadata = { title: "Integrate · NAYSAYER" };
 
@@ -13,11 +16,13 @@ function Code({ children }: { children: string }) {
 
 const h2 = "stamp-voice border-b-2 border-ink pb-2 text-[30px] sm:text-[38px]";
 
-export default function Integrate() {
+export default async function Integrate() {
+  const ens = await resolveAgentRecords();
   const api = CONFIG.apiUrl || "https://<naysayer-api>";
   const sdk = `import { Naysayer } from "naysayer";
 
-const ns = await Naysayer.connect("${api}", {
+// Discover by name: resolves naysayer.eth on ENS, then checks the verdict signer against the ENS record.
+const ns = await Naysayer.fromEns("naysayer.eth", {
   payer: { accountId: "0.0.YOUR_ACCOUNT", privateKey: process.env.HEDERA_PRIVATE_KEY },
 });
 
@@ -65,7 +70,20 @@ if (!v.granted) throw new Error("NAY: " + v.reasonName);  // v.hcs.url is the re
         Live endpoint: <span className="mono text-[13px]">{api}/v1/verdict</span> (Hedera testnet). The npm packages are not published yet; until then, install from the
         repository.
       </p>
-      <h2 className={h2}>1 · What you need</h2>
+      <h2 className={h2}>Find it by name</h2>
+      <p className="mt-3 max-w-[70ch] text-[16px]">
+        Naysayer is discoverable as <strong className="mono text-[15px]">{ENS_NAME}</strong> (ENSv2, Sepolia). The SDK resolves the endpoint from the name and refuses to
+        proceed if the verdict signer served by the endpoint differs from the one published under the name. Resolved live just now:
+      </p>
+      <dl className="mt-3">
+        {ens.map((r) => (
+          <div key={r.key} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-[16rem_1fr]">
+            <dt className="mono text-[13px] text-brass">{r.key}</dt>
+            <dd className="mono break-words text-[13px]">{r.value ?? <span className="text-nay-ink">could not resolve right now</span>}</dd>
+          </div>
+        ))}
+      </dl>
+      <h2 className={`${h2} mt-12`}>1 · What you need</h2>
       <ul className="mt-3 max-w-[70ch] list-disc space-y-1 pl-5 text-[16px]">
         <li>
           A Hedera <strong>testnet</strong> account (ECDSA or ED25519), from portal.hedera.com.

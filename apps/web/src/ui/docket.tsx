@@ -88,7 +88,10 @@ function Motion({ v, isNew }: { v: Verdict; isNew: boolean }) {
   );
 }
 
-export function Docket({ initial, initialError }: { initial: Verdict[]; initialError?: string }) {
+export type Live = { rows: Verdict[]; error?: string; fresh: Set<number> };
+
+/** Polls the Mirror Node every 4 s. `fresh` holds the sequence numbers that arrived while the page was open. */
+export function useLiveVerdicts(initial: Verdict[], initialError?: string): Live {
   const [rows, setRows] = useState(initial);
   const [error, setError] = useState<string | undefined>(initialError);
   const [fresh, setFresh] = useState<Set<number>>(new Set());
@@ -115,7 +118,10 @@ export function Docket({ initial, initialError }: { initial: Verdict[]; initialE
       clearInterval(id);
     };
   }, []);
+  return { rows, error, fresh };
+}
 
+export function Docket({ rows, error, fresh }: Live) {
   const denied = rows.filter((v) => !v.g).length;
   return (
     <section aria-labelledby="docket-h">

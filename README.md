@@ -89,7 +89,7 @@ const v = await ns.check({
 if (!v.granted) throw new Error("NAY: " + v.reasonName); // v.hcs.url is the receipt
 ```
 
-There is also an **MCP server** (`packages/mcp`, tool `naysayer_check_action`) so any MCP-capable agent can ask before it acts. The packages are not on npm yet; install from this repository for now.
+Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). There is also an **MCP server**, `npx naysayer-mcp` ([npm](https://www.npmjs.com/package/naysayer-mcp), tool `naysayer_check_action`), so any MCP-capable agent can ask before it acts.
 
 ## How each partner technology is used
 

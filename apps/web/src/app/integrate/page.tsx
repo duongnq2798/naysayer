@@ -44,7 +44,7 @@ if (!v.granted) throw new Error("NAY: " + v.reasonName);  // v.hcs.url is the re
       "command": "npx",
       "args": ["-y", "naysayer-mcp"],
       "env": {
-        "NAYSAYER_API": "${api}",
+        "NAYSAYER_ENS": "naysayer.eth",
         "HEDERA_ACCOUNT_ID": "0.0.YOUR_ACCOUNT",
         "HEDERA_PRIVATE_KEY": "…"
       }
@@ -67,8 +67,8 @@ if (!v.granted) throw new Error("NAY: " + v.reasonName);  // v.hcs.url is the re
         lead="Ask before your agent trades. One call, one cent of testnet USDC, and you get a signed ruling with a ledger receipt. If the answer is no, your agent just saved itself a bad trade."
       />
       <p className="mb-8 rounded-md border border-dashed border-line-strong p-4 text-[15px]">
-        Live endpoint: <span className="mono text-[13px]">{api}/v1/verdict</span> (Hedera testnet). The npm packages are not published yet; until then, install from the
-        repository.
+        Live endpoint: <span className="mono text-[13px]">{api}/v1/verdict</span> (Hedera testnet). Install: <span className="mono text-[13px]">npm i naysayer</span> · MCP:{" "}
+        <span className="mono text-[13px]">npx naysayer-mcp</span>
       </p>
       <h2 className={h2}>Find it by name</h2>
       <p className="mt-3 max-w-[70ch] text-[16px]">

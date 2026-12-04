@@ -50,6 +50,9 @@ Each row is a real transaction; links are in [`docs/EVIDENCE.md`](../docs/EVIDEN
 | 11 | Tachi: granted transfer enforced on Bitcoin Signet | `Decision(true)`, hcsSeq 13; payee balance 5 tNAY |
 | 12 | Tachi: denied transfer enforced on Bitcoin Signet | `Decision(false, TARGET_NOT_ALLOWLISTED)`, hcsSeq 14 |
 
+| 13 | "File a motion" on the public site, three presets | fake-USDC DENIED, broken pool DENIED, fair trade GRANTED. HCS seq 16–19 |
+| 14 | `npm i naysayer naysayer-mcp` in a clean folder | Paid check via `naysayer.eth`: DENIED, signature valid, HCS seq 20. MCP server from npm answered `initialize` and listed `naysayer_check_action` |
+
 ## 3. Negative tests against the public API
 
 Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:

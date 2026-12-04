@@ -26,8 +26,7 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 - Verdicts for Tachi are still paid for on Hedera.
 
 ## Packaging and operations
-- The SDK and MCP server are **not on npm yet**; install from the repository.
-- The MCP server takes 60–100 s to start cold from TypeScript sources on our machine; it needs a bundled build.
+- The SDK (`naysayer`) and MCP server (`naysayer-mcp`) are on npm at 0.1.0. Verified once from a clean folder: a paid check through `naysayer.eth` and an MCP `tools/list`. No other platform or Node version was tested.
 - The API runs on serverless: the rate limiter does not hold across instances, and cold starts add latency.
 - No monitoring, alerting or CI pipeline.
 

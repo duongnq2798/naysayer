@@ -9,7 +9,9 @@
   "scripts": {
     "test": "pnpm -r test && cd contracts && forge test",
     "typecheck": "pnpm -r typecheck",
-    "abi": "cd contracts && forge build && cd .. && node scripts/gen-abi.cjs"
+    "abi": "cd contracts && forge build && cd .. && node scripts/gen-abi.cjs",
+    "hedera:day1": "pnpm --filter @naysayer/scripts day1",
+    "api": "pnpm --filter @naysayer/api start"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -50,7 +50,7 @@ export async function runCritic(it: Intent, r: CheckResult, client?: Anthropic):
   };
   const untrusted = [
     `memo: ${fence(it.memo ?? "(none)")}`,
-    ...r.tokens.map((t) => `token ${t.id ?? t.address}: name="${fence(t.name)}" symbol="${fence(t.symbol)}"`),
+    ...r.tokens.map((t) => `token ${t.id ?? t.address}: name="${fence(t.name)}" symbol="${fence(t.symbol)}" memo="${fence(t.memo ?? "")}"`),
   ].join("\n");
   try {
     const res = await c.messages.create(

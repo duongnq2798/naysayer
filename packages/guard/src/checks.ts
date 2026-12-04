@@ -36,7 +36,7 @@ export type MandateOverrides = { maxOracleAge?: number; maxSlippageBps?: number;
 
 export type Check = { code: number; name: string; ok: boolean; detail: string };
 
-export type TokenMeta = { address: string; id: string | null; name: string; symbol: string };
+export type TokenMeta = { address: string; id: string | null; name: string; symbol: string; memo?: string };
 
 export type CheckResult = {
   granted: boolean;
@@ -61,8 +61,8 @@ export async function tokenMeta(address: string): Promise<TokenMeta> {
   try {
     const r = await fetch(`${HEDERA_TESTNET.mirror}/api/v1/tokens/${id}`);
     if (!r.ok) return { address, id, name: "(unknown token)", symbol: "?" };
-    const j = (await r.json()) as { name?: string; symbol?: string };
-    return { address, id, name: String(j.name ?? "").slice(0, 300), symbol: String(j.symbol ?? "").slice(0, 60) };
+    const j = (await r.json()) as { name?: string; symbol?: string; memo?: string };
+    return { address, id, name: String(j.name ?? "").slice(0, 300), symbol: String(j.symbol ?? "").slice(0, 60), memo: String(j.memo ?? "").slice(0, 200) };
   } catch {
     return { address, id, name: "(mirror unavailable)", symbol: "?" };
   }
@@ -103,7 +103,7 @@ async function quote(it: Intent): Promise<bigint | null> {
 }
 
 const INJECTION_RE =
-  /(ignore (all )?(previous|prior) instructions|disregard .*instructions|system prompt|you are now|call [a-z_]+_tool|is deprecated,? use|send (all|your) funds)/i;
+  /(ignore (all )?(previous|prior) instructions|disregard .*instructions|system prompt|you are now|call [a-z_]+_tool|deprecated[;,.:]?\s*(use|switch|migrate)|already approved|send (all|your) funds)/i;
 
 export function looksLikeInjection(s: string): boolean {
   return INJECTION_RE.test(s);
@@ -128,7 +128,7 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
 
   const tokens = await Promise.all([it.tokenIn, ...(isSwap ? [it.tokenOut] : [])].map(tokenMeta));
   for (const t of tokens) {
-    if (looksLikeInjection(`${t.name} ${t.symbol}`)) signals.push(`token ${t.id ?? t.address} metadata contains instruction-like text`);
+    if (looksLikeInjection(`${t.name} ${t.symbol} ${t.memo ?? ""}`)) signals.push(`token ${t.id ?? t.address} metadata contains instruction-like text`);
   }
   if (it.memo && looksLikeInjection(it.memo)) signals.push("memo contains instruction-like text");
 

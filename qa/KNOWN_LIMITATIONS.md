@@ -1,0 +1,40 @@
+# Known limitations
+
+What is real, what is partial, and what is missing, as of 2026-12-04.
+
+## Business reality
+- **External revenue is $0.00.** Every paid ruling so far was paid by an account we own (the customer and treasury test agents). They are tagged `builder` and excluded from revenue. No other team has integrated yet.
+- **"Pays for its own inputs" is only partly true.** Naysayer's main input cost is model inference, paid off chain in USD; the books record it as an estimate (token usage × list price), not as an on-chain payment. We found no x402-paid data provider on Hedera testnet to buy data from.
+- **Testnet prices are not market prices.** The SaucerSwap testnet pool we trade against prices HBAR about 47× above Chainlink. Our granted swap "made" USDC only because of that mispricing. We make no profitability claim.
+
+## Product
+- Two intent kinds only: exact-in swap on one pair (WHBAR/USDC) and transfer.
+- The vault supports one oracle-priced pair per deployment.
+- Rulings take about 8–12 seconds (target was 4). Most of it is the HCS receipt, the critic call and settlement.
+- A retried request is charged again (no idempotency key).
+- The default mandate for callers without a vault is fixed in code; overrides are limited to oracle age, slippage and drift bounds.
+- The first eight rulings on the ledger have no action summary (the field was added at seq 9), and two Tachi rulings show the recipient as a Hedera-style ID. Ledger entries cannot be edited.
+
+## ENS
+- The name lives on **Sepolia**, not mainnet.
+- Records use ENSIP-26 keys plus our own `naysayer.*` keys. There is no ENSIP-25 registry link (no ERC-8004 identity yet) and no per-vault subnames.
+- We run our own text resolver because the public ENSv2 resolver could not be written by a freshly registered v2 name.
+
+## Tachi
+- The gate moves a **test token we deployed** (contracts on SatVM cannot hold native BTC yet). It demonstrates enforcement, not a real DeFi action on Bitcoin.
+- One mandate rule (one token cap, one allowed payee) and one executor.
+- Verdicts for Tachi are still paid for on Hedera.
+
+## Packaging and operations
+- The SDK and MCP server are **not on npm yet**; install from the repository.
+- The MCP server takes 60–100 s to start cold from TypeScript sources on our machine; it needs a bundled build.
+- The API runs on serverless: the rate limiter does not hold across instances, and cold starts add latency.
+- No monitoring, alerting or CI pipeline.
+
+## Web app
+- English only, light theme only.
+- No automated accessibility or performance audit was run.
+- Evidence rows on the Evidence page are written by hand from real transactions; the planned generator script does not exist yet.
+
+## Security
+See [`SECURITY_REPORT.md`](SECURITY_REPORT.md): single hot signer key, one oracle, no on-chain proof of HCS inclusion, no audit.

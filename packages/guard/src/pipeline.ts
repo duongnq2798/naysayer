@@ -28,7 +28,8 @@ export type GuardVerdict = {
 };
 
 function actionSummary(it: Intent): string {
-  const id = (a: string) => addressToId(a) ?? a;
+  // Hedera entity IDs only make sense on Hedera; on Tachi keep the raw EVM address.
+  const id = (a: string) => (it.chain === "hedera:testnet" ? (addressToId(a) ?? a) : a);
   return it.kind === "SWAP_EXACT_IN"
     ? `SWAP ${id(it.tokenIn)}>${id(it.tokenOut)} in=${it.amountIn} min=${it.minAmountOut}`
     : `TRANSFER ${id(it.tokenIn)} in=${it.amountIn} to=${id(it.target)}`;

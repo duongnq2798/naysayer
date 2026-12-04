@@ -1,0 +1,19 @@
+{
+  "name": "naysayer-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.10.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "pnpm -r test && cd contracts && forge test",
+    "typecheck": "pnpm -r typecheck",
+    "abi": "cd contracts && forge build && cd .. && node scripts/gen-abi.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

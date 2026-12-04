@@ -1,0 +1,22 @@
+{
+  "name": "@naysayer/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "@naysayer/core": "workspace:*",
+    "@naysayer/guard": "workspace:*",
+    "@x402/core": "^2.33.0",
+    "@x402/hedera": "^2.33.0",
+    "@x402/hono": "^2.33.0",
+    "dotenv": "^17.0.0",
+    "hono": "^4.10.0",
+    "viem": "^2.58.0",
+    "zod": "^4.0.0"
+  }
+}

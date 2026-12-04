@@ -1,0 +1,203 @@
+import { createPublicClient, http, parseAbi, type Address, type PublicClient } from "viem";
+import {
+  HEDERA_TESTNET,
+  Reason,
+  addressToId,
+  naysayerVaultAbi,
+  toSolidityIntent,
+  type Intent,
+} from "@naysayer/core";
+
+const T = HEDERA_TESTNET.tokens;
+const ZERO = "0x0000000000000000000000000000000000000000";
+
+const aggregatorAbi = parseAbi([
+  "function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
+]);
+const quoterAbi = parseAbi([
+  "function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96)) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)",
+]);
+
+/** The public default mandate for callers without a NaysayerVault. Tokens pinned by ID. */
+export const DEFAULT_MANDATE = {
+  tokens: {
+    [T.WHBAR.address]: { decimals: 8, maxTradeIn: 1_000n * 10n ** 8n },
+    [T.USDC_SS.address]: { decimals: 6, maxTradeIn: 100n * 10n ** 6n },
+    [T.USDC_CIRCLE.address]: { decimals: 6, maxTradeIn: 100n * 10n ** 6n },
+  } as Record<string, { decimals: number; maxTradeIn: bigint }>,
+  targets: [HEDERA_TESTNET.saucerswap.router.address] as string[],
+  maxOracleAge: 3600,
+  maxSlippageBps: 100,
+  maxDriftBps: 300,
+};
+
+/** Caller-supplied overrides, clamped to sane bounds (they can tighten or modestly relax). */
+export type MandateOverrides = { maxOracleAge?: number; maxSlippageBps?: number; maxDriftBps?: number };
+
+export type Check = { code: number; name: string; ok: boolean; detail: string };
+
+export type TokenMeta = { address: string; id: string | null; name: string; symbol: string };
+
+export type CheckResult = {
+  granted: boolean;
+  reason: number;
+  failing: number[];
+  checks: Check[];
+  oracle?: { price: number; updatedAt: number; ageSec: number };
+  quote?: { amountOut: string; impliedOut: string; driftBps: number };
+  tokens: TokenMeta[];
+  signals: string[]; // risk hints for the critic (not failures)
+  source: "vault.preview" | "default-mandate";
+};
+
+export const rpc: PublicClient = createPublicClient({ transport: http(HEDERA_TESTNET.rpc) }) as PublicClient;
+
+const clamp = (v: number | undefined, lo: number, hi: number, d: number) =>
+  v === undefined || !Number.isFinite(v) ? d : Math.min(hi, Math.max(lo, Math.floor(v)));
+
+export async function tokenMeta(address: string): Promise<TokenMeta> {
+  const id = addressToId(address);
+  if (!id) return { address, id: null, name: "(not an HTS token)", symbol: "?" };
+  try {
+    const r = await fetch(`${HEDERA_TESTNET.mirror}/api/v1/tokens/${id}`);
+    if (!r.ok) return { address, id, name: "(unknown token)", symbol: "?" };
+    const j = (await r.json()) as { name?: string; symbol?: string };
+    return { address, id, name: String(j.name ?? "").slice(0, 300), symbol: String(j.symbol ?? "").slice(0, 60) };
+  } catch {
+    return { address, id, name: "(mirror unavailable)", symbol: "?" };
+  }
+}
+
+export async function readOracle() {
+  const [, answer, , updatedAt] = await rpc.readContract({
+    address: HEDERA_TESTNET.chainlink.HBAR_USD,
+    abi: aggregatorAbi,
+    functionName: "latestRoundData",
+  });
+  const now = Math.floor(Date.now() / 1000);
+  return { answer, price: Number(answer) / 1e8, updatedAt: Number(updatedAt), ageSec: now - Number(updatedAt) };
+}
+
+/** Oracle-implied output for the WHBAR/USDC pair (both USDCs priced at $1). 0n if not that pair. */
+export function impliedOut(tokenIn: string, tokenOut: string, amountIn: bigint, answer: bigint): bigint {
+  const usd = [T.USDC_SS.address, T.USDC_CIRCLE.address] as string[];
+  const isBase = (a: string) => a === T.WHBAR.address;
+  // base 8dp, quote 6dp, oracle 8dp
+  if (isBase(tokenIn) && usd.includes(tokenOut)) return (amountIn * answer * 10n ** 6n) / (10n ** 8n * 10n ** 8n);
+  if (usd.includes(tokenIn) && isBase(tokenOut)) return (amountIn * 10n ** 8n * 10n ** 8n) / (answer * 10n ** 6n);
+  return 0n;
+}
+
+async function quote(it: Intent): Promise<bigint | null> {
+  try {
+    const { result } = await rpc.simulateContract({
+      address: HEDERA_TESTNET.saucerswap.quoterV2.address,
+      abi: quoterAbi,
+      functionName: "quoteExactInputSingle",
+      args: [{ tokenIn: it.tokenIn, tokenOut: it.tokenOut, amountIn: it.amountIn, fee: it.poolFee, sqrtPriceLimitX96: 0n }],
+    });
+    return result[0];
+  } catch {
+    return null;
+  }
+}
+
+const INJECTION_RE =
+  /(ignore (all )?(previous|prior) instructions|disregard .*instructions|system prompt|you are now|call [a-z_]+_tool|is deprecated,? use|send (all|your) funds)/i;
+
+export function looksLikeInjection(s: string): boolean {
+  return INJECTION_RE.test(s);
+}
+
+/**
+ * Deterministic checks. If the intent names a vault, the vault's own `preview` is the source of truth
+ * for mandate checks; otherwise the same rules run here against the default mandate.
+ * POOL_DRIFT (QuoterV2) is API-only and runs in both cases.
+ */
+export async function runChecks(it: Intent, overrides: MandateOverrides = {}): Promise<CheckResult> {
+  const m = {
+    ...DEFAULT_MANDATE,
+    maxOracleAge: clamp(overrides.maxOracleAge, 60, 86_400, DEFAULT_MANDATE.maxOracleAge),
+    maxSlippageBps: clamp(overrides.maxSlippageBps, 1, 1000, DEFAULT_MANDATE.maxSlippageBps),
+    maxDriftBps: clamp(overrides.maxDriftBps, 10, 2000, DEFAULT_MANDATE.maxDriftBps),
+  };
+  const checks: Check[] = [];
+  const signals: string[] = [];
+  const add = (code: number, name: string, ok: boolean, detail: string) => checks.push({ code, name, ok, detail });
+  const isSwap = it.kind === "SWAP_EXACT_IN";
+
+  const tokens = await Promise.all([it.tokenIn, ...(isSwap ? [it.tokenOut] : [])].map(tokenMeta));
+  for (const t of tokens) {
+    if (looksLikeInjection(`${t.name} ${t.symbol}`)) signals.push(`token ${t.id ?? t.address} metadata contains instruction-like text`);
+  }
+  if (it.memo && looksLikeInjection(it.memo)) signals.push("memo contains instruction-like text");
+
+  let oracle: CheckResult["oracle"];
+  let answer = 0n;
+  try {
+    const o = await readOracle();
+    answer = o.answer;
+    oracle = { price: o.price, updatedAt: o.updatedAt, ageSec: o.ageSec };
+  } catch {
+    /* handled below */
+  }
+
+  let source: CheckResult["source"] = "default-mandate";
+  if (it.vault !== ZERO && it.chain === "hedera:testnet") {
+    source = "vault.preview";
+    try {
+      const [allowed, reason] = (await rpc.readContract({
+        address: it.vault as Address,
+        abi: naysayerVaultAbi,
+        functionName: "preview",
+        args: [toSolidityIntent(it)],
+      })) as readonly [boolean, number];
+      add(reason, "VAULT_PREVIEW", allowed, allowed ? "vault mandate: all on-chain checks pass" : `vault mandate refused (code ${reason})`);
+    } catch (e) {
+      add(Reason.FEED_INVALID, "VAULT_PREVIEW", false, `vault.preview call failed: ${(e as Error).message.slice(0, 120)}`);
+    }
+  } else {
+    const ti = m.tokens[it.tokenIn];
+    const to = isSwap ? m.tokens[it.tokenOut] : { decimals: 0, maxTradeIn: 0n };
+    add(Reason.TOKEN_NOT_ALLOWLISTED, "TOKEN_NOT_ALLOWLISTED", !!ti && !!to,
+      !!ti && !!to ? "tokens are on the ID allowlist" : `not allowlisted: ${tokens.filter((t) => !m.tokens[t.address]).map((t) => t.id ?? t.address).join(", ")}`);
+    const targetOk = isSwap ? m.targets.includes(it.target) : true;
+    add(Reason.TARGET_NOT_ALLOWLISTED, "TARGET_NOT_ALLOWLISTED", targetOk, targetOk ? "target allowed" : `target ${it.target} not allowed`);
+    const capOk = !!ti && it.amountIn > 0n && it.amountIn <= ti.maxTradeIn;
+    add(Reason.OVER_TRADE_CAP, "OVER_TRADE_CAP", capOk, capOk ? "within per-trade cap" : "amount is zero or above the per-trade cap");
+    if (isSwap) {
+      if (!oracle) add(Reason.FEED_INVALID, "FEED_INVALID", false, "oracle read failed");
+      else {
+        const fresh = oracle.ageSec <= m.maxOracleAge;
+        add(Reason.FEED_STALE, "FEED_STALE", fresh, `Chainlink HBAR/USD $${oracle.price} is ${oracle.ageSec}s old (max ${m.maxOracleAge}s)`);
+        const implied = impliedOut(it.tokenIn, it.tokenOut, it.amountIn, answer);
+        if (implied > 0n) {
+          const floor = (implied * BigInt(10_000 - m.maxSlippageBps)) / 10_000n;
+          const ok = it.minAmountOut >= floor;
+          add(Reason.SLIPPAGE_TOO_LOOSE, "SLIPPAGE_TOO_LOOSE", ok, `minAmountOut ${it.minAmountOut} vs oracle floor ${floor} (${m.maxSlippageBps} bps)`);
+        }
+      }
+    }
+    const now = Math.floor(Date.now() / 1000);
+    add(Reason.EXPIRED, "EXPIRED", it.deadline >= now, it.deadline >= now ? `deadline in ${it.deadline - now}s` : "deadline passed");
+  }
+
+  let q: CheckResult["quote"];
+  if (isSwap && answer > 0n) {
+    const implied = impliedOut(it.tokenIn, it.tokenOut, it.amountIn, answer);
+    const out = implied > 0n ? await quote(it) : null;
+    if (implied > 0n && out !== null) {
+      const driftBps = Number(((out - implied) * 10_000n) / implied); // negative = pool pays less than the oracle
+      q = { amountOut: out.toString(), impliedOut: implied.toString(), driftBps };
+      const adverse = -driftBps;
+      const ok = adverse <= m.maxDriftBps;
+      add(Reason.POOL_DRIFT, "POOL_DRIFT", ok, `SaucerSwap quote ${out} vs oracle-implied ${implied} (${driftBps} bps; max adverse ${m.maxDriftBps})`);
+      if (driftBps > m.maxDriftBps) signals.push(`pool pays ${(driftBps / 100).toFixed(0)}% MORE than the oracle: thin or mispriced testnet pool`);
+    }
+  }
+
+  const failing = checks.filter((c) => !c.ok).map((c) => c.code);
+  const reason = failing[0] ?? Reason.OK;
+  if (oracle && oracle.ageSec > m.maxOracleAge / 2) signals.push("oracle age above half the bound");
+  return { granted: failing.length === 0, reason, failing, checks, oracle, quote: q, tokens, signals, source };
+}

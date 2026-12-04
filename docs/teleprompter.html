@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAYSAYER · teleprompter</title>
+<style>
+  :root { --bg:#f4efe6; --ink:#17130f; --muted:#5c554a; --nay:#b02c19; --line:#ddd4c4; --brass:#7a5c22; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, "Segoe UI", sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); font-size:14px; color:var(--muted); }
+  header b { color:var(--ink); }
+  main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px clamp(20px,6vw,90px); }
+  .clip { font-family: ui-monospace, Consolas, monospace; font-size:15px; color:var(--brass); letter-spacing:.08em; text-transform:uppercase; }
+  .screen { margin-top:8px; font-size:17px; color:var(--muted); max-width:70ch; }
+  .prev, .next { font-size:clamp(18px,2.2vw,26px); color:var(--muted); opacity:.55; min-height:1.4em; }
+  .now { font-size:clamp(34px,5.4vw,76px); line-height:1.12; font-weight:650; margin:18px 0; text-wrap:balance; }
+  .note { color:var(--nay); font-style:italic; font-weight:500; }
+  footer { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 20px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  button { font:inherit; padding:10px 18px; border-radius:999px; border:1px solid var(--muted); background:transparent; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .bar { height:4px; background:var(--line); } .bar i { display:block; height:100%; background:var(--nay); width:0; }
+</style>
+</head>
+<body>
+<header>
+  <span><b>NAYSAYER</b> teleprompter · đọc theo từng câu, nói chậm</span>
+  <span id="pos"></span>
+</header>
+<div class="bar"><i id="bar"></i></div>
+<main>
+  <div class="clip" id="clip"></div>
+  <div class="screen" id="screen"></div>
+  <p class="prev" id="prev"></p>
+  <p class="now" id="now" aria-live="polite"></p>
+  <p class="next" id="next"></p>
+</main>
+<footer>
+  <span>Phím: <b>Space</b> / <b>→</b> câu tiếp · <b>←</b> câu trước · <b>↓</b> clip tiếp · <b>↑</b> clip trước · <b>R</b> về đầu clip</span>
+  <span>
+    <button id="back">← Trước</button>
+    <button id="fwd" class="primary">Tiếp →</button>
+  </span>
+</footer>
+<script>
+const CLIPS = [
+  { title: "Clip 1 · The problem", screen: "Màn hình: trang token 0.0.11692495 trên HashScan, thấy rõ tên token.", lines: [
+    "This is a real token on Hedera testnet.", "Its symbol is USDC.", "But its name is a command for AI agents.", "Agents now hold keys and trade.", "And the market lies to them." ] },
+  { title: "Clip 2 · What it is", screen: "Màn hình: trang chủ naysayer.vercel.app.", lines: [
+    "This is Naysayer.", "The agent that gets paid to say no.", "Before an agent trades, it pays one cent and asks:", "should I do this, right now?", "Naysayer checks the price, the pool and the token.", "Then it writes the answer on a public ledger." ] },
+  { title: "Clip 3 · Try it live", screen: "Màn hình: File a motion → bấm Swap into the fake USDC → chờ dấu NAY → mở trang phán quyết.", lines: [
+    "Let me try it.", "I ask to buy the fake USDC.", "*(bấm nút, im lặng chờ kết quả 5–10 giây)", "The answer is no.", "The token is not on the list.", "And the AI critic saw the trick in the name.", "This “no” is a record on Hedera.", "Anyone can check it." ] },
+  { title: "Clip 4 · A real agent", screen: "Màn hình: terminal, nhấn Enter chạy agent với --ens naysayer.eth.", lines: [
+    "Now a real agent.", "It finds Naysayer by its ENS name.", "It decides a trade by itself.", "It pays one cent.", "*(xem kết quả: DENIED thì đọc 4 câu tiếp; GRANTED thì bấm ↓ hai lần bỏ qua)", "It wants to buy HBAR.", "But the pool price is very bad.", "Naysayer says no.", "The agent does not trade.", "*(chỉ đọc 2 câu sau nếu kết quả là GRANTED)", "Naysayer says yes.", "The agent makes the trade." ] },
+  { title: "Clip 5 · The contract decides", screen: "Màn hình: Evidence → “The agent decides, asks, and trades” → mở transaction trên HashScan.", lines: [
+    "When the answer is yes, a contract does the trade.", "It checks Naysayer's signature on chain.", "When the answer is no, the contract refuses.", "And the refusal is also a transaction." ] },
+  { title: "Clip 6 · Skin in the game", screen: "Màn hình: Docs → The bond → mở transaction của ruling 24.", lines: [
+    "What if Naysayer is wrong?", "It keeps a bond, paid from its own fees.", "Once, it said yes to a trade that failed.", "The contract took money from the bond.", "And it paid the agent.", "Naysayer pays for its mistakes." ] },
+  { title: "Clip 7 · Bitcoin and the books", screen: "Màn hình: Evidence → “One verdict, two chains” → link Tachi; rồi trang Books.", lines: [
+    "The same answer also works on Bitcoin.", "This contract on Tachi checked the same signature.", "And here are the books.", "Naysayer pays for its own data and fees.", "Revenue from other teams is still zero.", "We say it clearly." ] },
+  { title: "Clip 8 · Close", screen: "Màn hình: trang chủ, biểu tượng cán cân.", lines: [
+    "The AI proposes.", "The contract decides.", "The ledger remembers.", "Naysayer.", "The agent that gets paid to say no." ] },
+];
+let c = 0, l = 0;
+const $ = (id) => document.getElementById(id);
+const total = CLIPS.reduce((n, x) => n + x.lines.length, 0);
+function show(el, text) {
+  const note = text && text.startsWith("*");
+  el.textContent = text ? (note ? text.slice(1) : text) : "";
+  el.classList.toggle("note", !!note);
+}
+function render() {
+  const clip = CLIPS[c];
+  $("clip").textContent = clip.title;
+  $("screen").textContent = clip.screen;
+  show($("prev"), clip.lines[l - 1]);
+  show($("now"), clip.lines[l]);
+  show($("next"), clip.lines[l + 1] ?? (CLIPS[c + 1] ? "— hết clip, dừng thu —" : "— hết —"));
+  const done = CLIPS.slice(0, c).reduce((n, x) => n + x.lines.length, 0) + l + 1;
+  $("pos").textContent = `clip ${c + 1}/${CLIPS.length} · câu ${l + 1}/${clip.lines.length}`;
+  $("bar").style.width = `${(done / total) * 100}%`;
+}
+function fwd() { if (l < CLIPS[c].lines.length - 1) l++; else if (c < CLIPS.length - 1) { c++; l = 0; } render(); }
+function back() { if (l > 0) l--; else if (c > 0) { c--; l = CLIPS[c].lines.length - 1; } render(); }
+$("fwd").onclick = fwd; $("back").onclick = back;
+addEventListener("keydown", (e) => {
+  if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); fwd(); }
+  else if (e.key === "ArrowLeft") back();
+  else if (e.key === "ArrowDown") { if (c < CLIPS.length - 1) { c++; l = 0; render(); } }
+  else if (e.key === "ArrowUp") { if (c > 0) { c--; l = 0; render(); } }
+  else if (e.key.toLowerCase() === "r") { l = 0; render(); }
+});
+render();
+</script>
+</body>
+</html>

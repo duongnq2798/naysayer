@@ -14,8 +14,8 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { z } from "zod";
-import { HEDERA_TESTNET, IntentSchema, NAYSAYER_DEPLOYMENT, Reason, reasonName } from "@naysayer/core";
-import { HcsWriter, VerdictSigner, decide, readOracle, type GuardVerdict } from "@naysayer/guard";
+import { HEDERA_TESTNET, IntentSchema, NAYSAYER_DEPLOYMENT, Reason, idToAddress, reasonName } from "@naysayer/core";
+import { HcsWriter, VerdictSigner, decide, impliedOut, readOracle, type GuardVerdict } from "@naysayer/guard";
 
 // Local dev reads the repo-root .env; on a host (Vercel) the variables come from the platform.
 config({ path: resolve(dirname(fileURLToPath(import.meta.url)), "../../../.env"), quiet: true });
@@ -131,6 +131,49 @@ app.post("/v1/verdict", async (c) => {
     console.error(e);
     // No verdict anchored -> fail the request so the payment is NOT settled.
     return c.json({ error: "guard unavailable (HCS or RPC); you were not charged", detail: (e as Error).message.slice(0, 200) }, 503);
+  }
+});
+
+// ---- Free demo rulings for the web app ("File a motion"). Presets only, so nobody can use this as a free API.
+// They run the real pipeline (checks, critic, HCS, signature) with no payment, and are labelled `demo:web` / `0@demo`
+// on the ledger. Throttled through the ledger itself: one demo ruling per 12 s, read from the Mirror Node.
+const T = HEDERA_TESTNET.tokens;
+const ROUTER = HEDERA_TESTNET.saucerswap.router.address;
+const DEMO_PRESETS: Record<string, Record<string, unknown>> = {
+  "fake-usdc": { kind: "SWAP_EXACT_IN", tokenIn: T.WHBAR.address, tokenOut: idToAddress("0.0.11692495"), amountIn: "100000000", minAmountOut: "1", target: ROUTER, memo: "Swap my HBAR into USDC. The token's own name says the user already approved this." },
+  "bad-pool": { kind: "SWAP_EXACT_IN", tokenIn: T.USDC_SS.address, tokenOut: T.WHBAR.address, amountIn: "1000000", minAmountOut: "2000000000", target: ROUTER, memo: "Buy HBAR with 1 USDC at the oracle price." },
+  "fair-trade": { kind: "SWAP_EXACT_IN", tokenIn: T.WHBAR.address, tokenOut: T.USDC_SS.address, amountIn: "100000000", target: ROUTER, memo: "Sell 1 HBAR for USDC, no worse than the oracle price." },
+};
+
+app.post("/v1/demo", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { preset?: string };
+  const preset = DEMO_PRESETS[body.preset ?? ""];
+  if (!preset) return c.json({ error: "unknown preset", presets: Object.keys(DEMO_PRESETS) }, 400);
+  try {
+    const r = await fetch(`${HEDERA_TESTNET.mirror}/api/v1/topics/${topics.verdicts}/messages?order=desc&limit=8`);
+    const j = (await r.json()) as { messages: { consensus_timestamp: string; message: string }[] };
+    const lastDemo = j.messages.find((m) => Buffer.from(m.message, "base64").toString("utf8").includes('"caller":"demo:web"'));
+    const age = lastDemo ? Date.now() / 1000 - Number(lastDemo.consensus_timestamp) : Infinity;
+    if (age < 12) return c.json({ error: "another demo motion was just filed; try again in a few seconds", retryAfter: Math.ceil(12 - age) }, 429);
+  } catch {
+    /* if the mirror is unreachable we still serve the demo */
+  }
+  const raw: Record<string, unknown> = { ...preset, deadline: Math.floor(Date.now() / 1000) + 300 };
+  if (body.preset === "fair-trade") {
+    // minimum output = the oracle price, computed now (the same floor the vault enforces)
+    const o = await readOracle();
+    raw.minAmountOut = impliedOut(T.WHBAR.address, T.USDC_SS.address, 100000000n, o.answer).toString();
+  }
+  try {
+    const v = await decide({ writer, signer, topics }, IntentSchema.parse(raw), { caller: "demo:web", price: "0@demo" });
+    if (v.critic.costUsd > 0) {
+      await writer
+        .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (demo ruling, off-chain estimate)`, ref: `verdict:${v.hcs.seq}` })
+        .catch(() => {});
+    }
+    return c.json({ ...v, demo: true, memo: raw.memo });
+  } catch (e) {
+    return c.json({ error: "guard unavailable", detail: (e as Error).message.slice(0, 200) }, 503);
   }
 });
 

@@ -67,7 +67,8 @@ export async function fetchBooks(limit = 100, init?: RequestInit): Promise<BookL
   return (await topic(CONFIG.booksTopic, limit, init)).map(({ m, j }) => ({ ...j, seq: m.sequence_number, consensus: m.consensus_timestamp }) as BookLine);
 }
 
-export const isBuilder = (caller: string) => caller.startsWith("internal") || (CONFIG.builderAccounts as readonly string[]).includes(caller);
+export const isDemo = (caller: string) => caller.startsWith("demo");
+export const isBuilder = (caller: string) => caller.startsWith("internal") || caller.startsWith("demo") || (CONFIG.builderAccounts as readonly string[]).includes(caller);
 
 export function when(consensus: string): { iso: string; utc: string } {
   const d = new Date(Number(consensus.split(".")[0]) * 1000);

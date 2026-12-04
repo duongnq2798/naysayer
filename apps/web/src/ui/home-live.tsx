@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Docket, useLiveVerdicts } from "@/ui/docket";
 import { Tribunal } from "@/ui/tribunal";
+import { FileMotion } from "@/ui/file-motion";
 import { CONFIG, type Verdict } from "@/lib/hcs";
 
 export function HomeLive({ initial, initialError, extRev, intRev }: { initial: Verdict[]; initialError?: string; extRev: number; intRev: number }) {
@@ -29,11 +30,11 @@ export function HomeLive({ initial, initialError, extRev, intRev }: { initial: V
             the ruling to a public ledger <em>before</em> it takes the money. A vault contract then enforces it.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href="/integrate" className="rounded-full bg-ink px-6 py-3 text-center text-[16px] font-medium text-bg active:scale-[0.98]">
-              File a motion in 3 lines of code
-            </Link>
-            <Link href="/evidence" className="rounded-full border border-line-strong px-6 py-3 text-center text-[16px] font-medium text-ink hover:bg-surface active:scale-[0.98]">
-              See the evidence
+            <a href="#file-h" className="rounded-full bg-ink px-6 py-3 text-center text-[16px] font-medium text-bg active:scale-[0.98]">
+              File a motion now
+            </a>
+            <Link href="/integrate" className="rounded-full border border-line-strong px-6 py-3 text-center text-[16px] font-medium text-ink hover:bg-surface active:scale-[0.98]">
+              Use it from your agent
             </Link>
           </div>
         </div>
@@ -48,6 +49,7 @@ export function HomeLive({ initial, initialError, extRev, intRev }: { initial: V
           </div>
         ))}
       </dl>
+      <FileMotion />
       <Docket {...live} />
     </>
   );

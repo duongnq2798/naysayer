@@ -74,7 +74,7 @@ function Motion({ v, isNew }: { v: Verdict; isNew: boolean }) {
             <dt className="text-muted">critic</dt>
             <dd>{v.crit}</dd>
             <dt className="text-muted">fee</dt>
-            <dd>{v.px === "0@internal" ? "none (internal call)" : `${Number(v.px.split("@")[0]) / 1e6} USDC (${v.px.split("@")[1]})`}{builder ? " · paid by a builder account, not revenue" : ""}</dd>
+            <dd>{v.px === "0@internal" ? "none (internal call)" : v.px === "0@demo" ? "none (free demo ruling filed from this site)" : `${Number(v.px.split("@")[0]) / 1e6} USDC (${v.px.split("@")[1]})`}{builder ? " · paid by a builder account, not revenue" : ""}</dd>
             {v.a && (
               <>
                 <dt className="text-muted">action (raw)</dt>

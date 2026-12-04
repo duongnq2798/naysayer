@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {Verdict} from "../NaysayerTypes.sol";
+
 interface IERC20Min {
     function balanceOf(address) external view returns (uint256);
     function transfer(address to, uint256 amount) external returns (bool);
@@ -33,4 +35,13 @@ interface ISwapRouterV3 {
         external
         payable
         returns (uint256 amountOut);
+}
+
+/// @notice Naysayer's bond: pays when a ruling it GRANTED could not be executed.
+interface IBondPool {
+    function claim(bytes32 intentHash, Verdict calldata v, bytes calldata sig, address to) external;
+}
+
+interface IVerdictDomain {
+    function verdictDigest(Verdict calldata v) external view returns (bytes32);
 }

@@ -10,7 +10,7 @@ import {
     KIND_SWAP_EXACT_IN,
     KIND_TRANSFER
 } from "./NaysayerTypes.sol";
-import {IERC20Min, IAggregatorV3, ISwapRouterV3} from "./interfaces/External.sol";
+import {IERC20Min, IAggregatorV3, ISwapRouterV3, IBondPool} from "./interfaces/External.sol";
 
 /// @title NaysayerVault
 /// @notice Holds an agent's tokens and executes its intents only inside the owner's mandate,
@@ -34,6 +34,7 @@ contract NaysayerVault {
     event TargetRule(address indexed target, bool allowed);
     event Paused(bool paused);
     event Associated(address indexed token, int64 responseCode);
+    event BondPoolSet(address pool);
 
     address public immutable owner;
     bytes32 public immutable DOMAIN_SEPARATOR;
@@ -49,6 +50,10 @@ contract NaysayerVault {
     mapping(address => uint256) public maxTradeIn;
     mapping(address => uint256) public maxDailyIn;
     mapping(address => mapping(uint256 => uint256)) public spentOnDay; // token => utc day => amount
+
+    /// @notice Optional bond pool. When a GRANTED ruling is followed by a failed swap, the vault claims
+    /// compensation for its executor from Naysayer's bond (see NaysayerBond).
+    address public bondPool;
 
     uint256 private _lock = 1;
 
@@ -100,6 +105,11 @@ contract NaysayerVault {
     function setTarget(address target, bool allowed) external onlyOwner {
         targetAllowed[target] = allowed;
         emit TargetRule(target, allowed);
+    }
+
+    function setBondPool(address pool) external onlyOwner {
+        bondPool = pool;
+        emit BondPoolSet(pool);
     }
 
     function pause(bool p) external onlyOwner {
@@ -166,7 +176,13 @@ contract NaysayerVault {
         if (it.kind == KIND_SWAP_EXACT_IN) {
             bool ok;
             (ok, amountOut) = _swap(it);
-            if (!ok) return _deny(ih, Reason.SWAP_FAILED, v.hcsSeq, it.amountIn);
+            if (!ok) {
+                // Naysayer granted this and it could not be executed: its bond pays the executor. Never reverts.
+                if (params.requireVerdict && bondPool != address(0)) {
+                    try IBondPool(bondPool).claim(ih, v, sig, msg.sender) {} catch {}
+                }
+                return _deny(ih, Reason.SWAP_FAILED, v.hcsSeq, it.amountIn);
+            }
         } else {
             // TRANSFER: target is an allowlisted recipient.
             try IERC20Min(it.tokenIn).transfer(it.target, it.amountIn) returns (bool ok) {

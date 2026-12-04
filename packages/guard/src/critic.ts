@@ -5,9 +5,10 @@ import type { CheckResult } from "./checks.js";
 
 export const CriticOut = z.object({
   decision: z.enum(["AGREE", "DENY"]),
-  code: z.enum(["CRITIC_REFUSED", "INJECTION_SUSPECTED"]).optional(),
-  rationale: z.string().max(600),
-  signals: z.array(z.string()).max(10).default([]),
+  // Lenient on everything except the decision: a null code or a long rationale must not void a valid vote.
+  code: z.enum(["CRITIC_REFUSED", "INJECTION_SUSPECTED"]).nullish().catch(undefined).transform((c) => c ?? undefined),
+  rationale: z.string().catch("").transform((r) => r.slice(0, 600)),
+  signals: z.array(z.string()).catch([]).transform((a) => a.slice(0, 10)),
 });
 export type CriticOut = z.infer<typeof CriticOut>;
 

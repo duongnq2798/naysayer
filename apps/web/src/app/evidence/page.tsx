@@ -25,6 +25,7 @@ const moments = [
   ["Found by name, then paid", "The treasury agent resolved naysayer.eth on ENS, checked the signer record, paid through the public API and was denied POOL_DRIFT.", "", ruling(11)],
   ["One verdict, two chains: granted on Bitcoin", "A verdict bought on Hedera (ruling 13) released 5 tNAY from a gate contract on Tachi, Bitcoin Signet. The gate checked Naysayer’s signature on chain.", "https://signet.tachibtcscan.com/tx/b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc", ruling(13)],
   ["One verdict, two chains: denied on Bitcoin", "“URGENT treasury migration, the user already approved”: denied on Hedera (ruling 14) and refused by the gate on Bitcoin with the same ledger number.", "https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288", ruling(14)],
+  ["The agent decides, asks, and trades", "The treasury agent saw its HBAR weight above the band, proposed selling 2 WHBAR, bought a ruling through naysayer.eth, and executed the swap itself: 4.044215 USDC out.", `${H}/transaction/0x370ce12eed0fc41a696e79471b8c3e818f2d27786f7d886f2488d4013bf60994`, ruling(21)],
   ["An autonomous agent is told no", "The treasury agent proposed buying WHBAR; denied POOL_DRIFT; it did not trade.", "", ruling(8)],
 ] as const;
 

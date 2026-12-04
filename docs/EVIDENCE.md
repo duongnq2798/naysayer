@@ -56,6 +56,16 @@ Critic note: after verdict seq 6 we told the critic that a quote *better* than t
 
 Why our own resolver: ENSv2's `PublicResolverV2` on Sepolia only authorises names known to the legacy NameWrapper (`canModifyName` returned false for our freshly registered v2 name), so we deployed a minimal owner-writable text resolver and pointed the name at it through the v2 registry.
 
+## The agent decides and executes a DeFi action on its own
+| Step | What happened | Link |
+|---|---|---|
+| Owner rebalances the treasury | The vault owner withdrew 4.4 USDC to the treasury agent's account, leaving the vault 67% HBAR by oracle value | [tx](https://hashscan.io/testnet/transaction/0xc814a4ab680463cb6e8828656897c7f111d10512db7b7b6fc511cc630eabbbe1) |
+| Agent observes and decides | Claude Haiku saw the HBAR weight above the 60% band and proposed selling 2 WHBAR. Code set the minimum output at the oracle price | agent log |
+| Agent buys a ruling | Found Naysayer through `naysayer.eth`, paid $0.01 over x402: GRANTED | [HCS seq 21](https://hashscan.io/testnet/topic/0.0.11727107/message/21) |
+| Agent executes | `vault.execute` with the signed ruling: 2 WHBAR → 4.044215 USDC on SaucerSwap V2, `Decision(true)`, hcsSeq 21 | [tx](https://hashscan.io/testnet/transaction/0x370ce12eed0fc41a696e79471b8c3e818f2d27786f7d886f2488d4013bf60994) |
+
+Earlier the same agent, with the vault at 8% HBAR, proposed buying HBAR and was denied twice (`POOL_DRIFT`, seq 8 and 11): it did not trade.
+
 ## Tachi (Bitcoin Signet): one verdict, two chains
 The same paid verdict that Naysayer anchors on Hedera HCS is enforced by a contract on Bitcoin (Tachi SatVM). The gate verifies Naysayer's EIP-712 signature with `ecrecover` (domain chainId `0x54434849`) and its `Decision` event carries the Hedera HCS sequence number.
 

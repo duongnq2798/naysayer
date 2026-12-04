@@ -63,6 +63,25 @@ Every row links to a transaction in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 Honest numbers: **external revenue is $0.00**. Every payment so far came from our own test accounts. The Books page says so.
 
+## How the treasury agent decides
+
+Each cycle ([`apps/agent/src/run.ts`](apps/agent/src/run.ts)):
+1. **Observe:** vault balances, the Chainlink HBAR/USD price and its age.
+2. **Decide:** Claude Haiku gets those facts and a policy (target 50% HBAR by oracle value, a ±10% band, per-trade caps) and returns only *direction and size*, or HOLD.
+3. **Bound:** code, not the model, sets the token addresses, the router, the minimum output (the oracle price), the nonce and the deadline.
+4. **Ask:** it resolves `naysayer.eth`, pays one cent and gets a ruling.
+5. **Act:** if granted, it calls `vault.execute` with the signed ruling. If denied, it does nothing.
+
+On testnet it has done both: it bought nothing when the pool was 98% off the oracle (rulings 8 and 11), and it sold 2 WHBAR for 4.04 USDC when its HBAR weight was above the band (ruling 21).
+
+## Economic model
+
+- **Revenue:** $0.01 in USDC (`0.0.429274`) per ruling, paid over x402 to Naysayer's own Hedera account `0.0.11699103`.
+- **Costs:** model inference for the critic (about $0.0003 per ruling on Haiku, about $0.004 when it escalates to Sonnet), Hedera fees for two ledger messages per ruling, and hosting. Inference is paid off chain in USD; the books record it as an estimate.
+- **Margin per ruling, on paper:** roughly half a cent to one cent, before hosting.
+- **Books:** every revenue and cost line is a message on HCS topic `0.0.11727108`, shown on the app's Books page with links to each payment.
+- **Where it stands:** revenue from outside callers is **$0.00**. All payments so far are from our own test accounts, tagged `builder` and excluded. The unit economics are untested against real demand.
+
 ## Use it from your agent
 
 You need a Hedera **testnet** account associated with USDC `0.0.429274` and a little test USDC (faucet.circle.com, enter the `0.0.x` account ID).

@@ -4,7 +4,7 @@ import { ENS_NAME, resolveAgentRecords } from "@/lib/ens";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Integrate · NAYSAYER" };
+export const metadata = { title: "Integrate · NAYSAYER", description: "Ask before your agent trades: one call, one cent of testnet USDC, a signed ruling with a ledger receipt. SDK, MCP and ENS discovery." };
 
 function Code({ children }: { children: string }) {
   return (

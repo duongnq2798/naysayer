@@ -2,7 +2,7 @@ import { PageHead, Ext } from "@/ui/page-head";
 import { CONFIG, fetchBooks, when, type BookLine } from "@/lib/hcs";
 
 export const revalidate = 5;
-export const metadata = { title: "Books · NAYSAYER" };
+export const metadata = { title: "Books · NAYSAYER", description: "What Naysayer earned and what it cost, line by line on a public ledger. Payments from our own accounts are never counted as revenue." };
 
 const usd = (n: number) => `$${n.toFixed(n !== 0 && Math.abs(n) < 0.01 ? 4 : 2)}`;
 

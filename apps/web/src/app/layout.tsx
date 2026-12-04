@@ -4,6 +4,9 @@ import "./globals.css";
 import { CONFIG } from "@/lib/hcs";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://naysayer.vercel.app"),
+  openGraph: { siteName: "NAYSAYER", type: "website" },
+  twitter: { card: "summary_large_image" },
   title: "NAYSAYER · the agent that gets paid to say no",
   description: "Paid pre-trade rulings for autonomous agents. Every ruling is on Hedera Consensus Service before the money moves.",
 };

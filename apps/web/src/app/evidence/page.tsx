@@ -1,7 +1,7 @@
 import { PageHead, Ext } from "@/ui/page-head";
 import { CONFIG } from "@/lib/hcs";
 
-export const metadata = { title: "Evidence · NAYSAYER" };
+export const metadata = { title: "Evidence · NAYSAYER", description: "Every claim with a link to the transaction or ledger message that proves it, and where the guarantee stops." };
 const H = CONFIG.hashscan;
 const ruling = (n: number) => `${H}/topic/${CONFIG.verdictsTopic}/message/${n}`;
 

@@ -18,6 +18,30 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  apps/agent:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.17.0
+        version: 1.17.0(zod@4.6.7)
+      '@naysayer/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@naysayer/guard':
+        specifier: workspace:*
+        version: link:../../packages/guard
+      dotenv:
+        specifier: ^17.0.0
+        version: 17.4.2
+      naysayer:
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      viem:
+        specifier: ^2.58.0
+        version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+
   apps/api:
     dependencies:
       '@hono/node-server':

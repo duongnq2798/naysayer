@@ -126,6 +126,12 @@ app.post("/v1/verdict", async (c) => {
       overrides: body.context?.mandate,
     });
     s.verdict = v;
+    if (v.critic.costUsd > 0) {
+      // Inference is paid off chain in USD: recorded as a cost line with the estimate method (token usage x list price).
+      void writer
+        .submit(topics.books, { v: 1, t: "cost", amt: v.critic.costUsd.toFixed(6), unit: "USD", what: `inference:${v.critic.model} (off-chain, tokens x list price)`, ref: `verdict:${v.hcs.seq}` })
+        .catch((e) => console.error("books cost write failed", e));
+    }
     return c.json({ ...v, payer, price: PRICE_TAG, internal: OWN_ACCOUNTS.has(payer) });
   } catch (e) {
     console.error(e);

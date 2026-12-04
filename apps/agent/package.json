@@ -1,0 +1,15 @@
+{
+  "name": "@naysayer/agent",
+  "private": true,
+  "type": "module",
+  "scripts": { "once": "tsx src/run.ts once", "loop": "tsx src/run.ts loop", "typecheck": "tsc --noEmit -p ." },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@naysayer/core": "workspace:*",
+    "@naysayer/guard": "workspace:*",
+    "dotenv": "^17.0.0",
+    "naysayer": "workspace:*",
+    "viem": "^2.58.0",
+    "zod": "^4.0.0"
+  }
+}

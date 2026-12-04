@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import "./globals.css";
+import { CONFIG } from "@/lib/hcs";
+
+export const metadata: Metadata = {
+  title: "NAYSAYER · the agent that gets paid to say no",
+  description: "Paid pre-trade rulings for autonomous agents. Every ruling is on Hedera Consensus Service before the money moves.",
+};
+
+const NAV = [
+  { href: "/", label: "Docket" },
+  { href: "/books", label: "Books" },
+  { href: "/evidence", label: "Evidence" },
+  { href: "/integrate", label: "Integrate" },
+];
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {/* Proof line: where the guarantee lives, with a link to check it. */}
+        <div className="mono border-b border-line bg-surface-2 px-4 py-1 text-[12px] leading-4 text-muted sm:px-6">
+          <span className="hidden sm:inline">Every ruling below is a message on Hedera Consensus Service, topic </span>
+          <span className="sm:hidden">Rulings live on HCS topic </span>
+          <a className="text-ink underline underline-offset-2" href={`${CONFIG.hashscan}/topic/${CONFIG.verdictsTopic}`} target="_blank" rel="noreferrer">
+            {CONFIG.verdictsTopic}
+          </a>
+          <span> · testnet · </span>
+          <Link className="text-ink underline underline-offset-2" href="/evidence#limits">
+            limits
+          </Link>
+        </div>
+        <header className="sticky top-0 z-10 border-b border-line bg-bg">
+          <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <Link href="/" className="stamp-voice text-[26px] tracking-wide text-ink" aria-label="Naysayer home">
+              NAY<span className="text-nay">/</span>SAYER
+            </Link>
+            <nav aria-label="Main" className="flex gap-1 text-[14px] sm:gap-2">
+              {NAV.map((n) => (
+                <Link key={n.href} href={n.href} className="rounded px-2 py-1.5 text-muted hover:bg-surface-2 hover:text-ink">
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </header>
+        <main className="mx-auto max-w-[72rem] px-4 pb-24 sm:px-6">{children}</main>
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-[72rem] flex-wrap justify-between gap-2 px-4 py-6 text-[13px] text-muted sm:px-6">
+            <span>Built from scratch at ETHGlobal Agentic Markets 2026 · Hedera testnet</span>
+            <span>No trackers · No cookies · Data read live from the Hedera Mirror Node</span>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

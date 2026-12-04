@@ -16,6 +16,7 @@ export const VerdictMsg = z.object({
   rn: z.string(), // reason name
   c: z.array(z.number().int()), // all failing codes
   crit: z.string(), // e.g. "haiku:AGREE", "unavailable"
+  a: z.string().max(160).optional(), // action summary, e.g. "SWAP 0.0.15058>0.0.5449 in=200000000 min=96000"
   px: z.string(), // price, "10000@0.0.429274"
   ts: z.number().int(),
 });

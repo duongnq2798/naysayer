@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Self-hosted OFL fonts (latin subsets), no third-party requests. */
+@font-face { font-family: "Big Shoulders Display Variable"; src: url("/fonts/stamp.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans Variable"; src: url("/fonts/sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+/* NAYSAYER tokens: a court record. Bone paper, ink, one loud colour (vermilion), brass for receipts. */
+:root {
+  --bg: #f4efe6;
+  --surface: #fbf8f2;
+  --surface-2: #ece5d8;
+  --ink: #17130f;
+  --muted: #5c554a;
+  --line: #ddd4c4;
+  --line-strong: #8a8172;
+  --nay: #e5432d; /* stamp ink: large marks only */
+  --nay-ink: #b02c19; /* small text on paper, >= 4.5:1 */
+  --granted: #1f5e3a;
+  --brass: #7a5c22;
+}
+[data-theme="dark"] {
+  --bg: #0e0c0f;
+  --surface: #17141a;
+  --surface-2: #211d25;
+  --ink: #ede8df;
+  --muted: #a39b8e;
+  --line: #2c2731;
+  --line-strong: #7d7587;
+  --nay: #f0563f;
+  --nay-ink: #f47a66;
+  --granted: #74c595;
+  --brass: #c9a66b;
+}
+
+@theme {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-nay: var(--nay);
+  --color-nay-ink: var(--nay-ink);
+  --color-granted: var(--granted);
+  --color-brass: var(--brass);
+  --font-stamp: "Big Shoulders Display Variable", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  scroll-padding-top: 5rem;
+}
+body {
+  min-height: 100dvh;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+.stamp-voice { font-family: var(--font-stamp); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.95; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+
+/* The NAY stamp: the one signature motion. It lands only on rulings that arrive while you watch. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  padding: 0.1em 0.38em 0.04em;
+  transform: rotate(-7deg);
+  color: var(--nay);
+  /* worn ink: a mask of soft speckles so the mark is never a flat rectangle */
+  -webkit-mask-image: radial-gradient(circle at 18% 30%, transparent 0 1.2px, #000 1.6px), radial-gradient(circle at 72% 64%, transparent 0 1.5px, #000 2px), radial-gradient(circle at 44% 82%, transparent 0 1px, #000 1.4px);
+  -webkit-mask-size: 23px 19px, 31px 27px, 17px 13px;
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle at 18% 30%, transparent 0 1.2px, #000 1.6px), radial-gradient(circle at 72% 64%, transparent 0 1.5px, #000 2px), radial-gradient(circle at 44% 82%, transparent 0 1px, #000 1.4px);
+  mask-size: 23px 19px, 31px 27px, 17px 13px;
+  mask-composite: intersect;
+}
+.stamp-granted { color: var(--granted); transform: rotate(-3deg); }
+
+@keyframes stamp-land {
+  0% { opacity: 0; transform: rotate(-16deg) scale(2.1); }
+  55% { opacity: 1; transform: rotate(-5deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .is-new .stamp { animation: stamp-land 420ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both; }
+  .is-new { animation: row-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .pulse-dot { animation: fade 1.4s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-new, .is-new .stamp { animation: fade 120ms linear both; }
+}

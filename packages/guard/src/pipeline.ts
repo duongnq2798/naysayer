@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Address, Hex } from "viem";
-import { HEDERA_TESTNET, Reason, intentHash, reasonName, reasonText, type Intent, type ReasonName } from "@naysayer/core";
+import { HEDERA_TESTNET, Reason, addressToId, intentHash, reasonName, reasonText, type Intent, type ReasonName } from "@naysayer/core";
 import { runChecks, type CheckResult, type MandateOverrides } from "./checks.js";
 import { runCritic, type CriticResult } from "./critic.js";
 import { mergeVerdict } from "./merge.js";
@@ -26,6 +26,13 @@ export type GuardVerdict = {
   signer: Address;
   hcs: HcsReceipt & { url: string };
 };
+
+function actionSummary(it: Intent): string {
+  const id = (a: string) => addressToId(a) ?? a;
+  return it.kind === "SWAP_EXACT_IN"
+    ? `SWAP ${id(it.tokenIn)}>${id(it.tokenOut)} in=${it.amountIn} min=${it.minAmountOut}`
+    : `TRANSFER ${id(it.tokenIn)} in=${it.amountIn} to=${id(it.target)}`;
+}
 
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
@@ -65,6 +72,7 @@ export async function decide(
     rn,
     c: merged.codes,
     crit: criticTag,
+    a: actionSummary(it),
     px: opts.price,
     ts: issuedAt,
   });

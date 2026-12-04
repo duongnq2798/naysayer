@@ -79,6 +79,26 @@ Earlier the same agent, with the vault at 8% HBAR, proposed buying HBAR and was 
 
 How this run was set up, plainly: we drained the vault to 1 WHBAR on purpose to exercise the bond. The miss it exposed was real (the guard had no balance check), and the payout was a real on-chain transfer. The attempt before it (ruling 23) [reverted](https://hashscan.io/testnet/transaction/0x6a83843c72e0d279ea9662ee016ea6bf32d082c82877ea50b6c66789f563743a) because our gas limit was too low for the failure path (each HTS `approve` costs about 700k gas).
 
+## Naysayer pays for its own inputs, on chain
+| What | Link |
+|---|---|
+| A second HBAR price bought over x402 from a third-party feed (Vouch, `usevouch.fly.dev`, pay-to `0.0.11726403`): 0.005 USDC from Naysayer's own account `0.0.11699103` | settlement `0.0.7162784@1796404967.961406311` · [ruling 26](https://hashscan.io/testnet/topic/0.0.11727107/message/26) |
+| The check it fed: Chainlink $0.0473241 vs paid feed $0.0474, 16 bps apart (limit 200) | in ruling 26's response |
+| The purchase on the public books | [books seq 35](https://hashscan.io/testnet/topic/0.0.11727108/message/35) |
+| Two earlier test purchases from the same account | `0.0.7162784@1796404717.588535833`, `0.0.7162784@1796404745.431768186` |
+| Network fees for every ledger write, paid by the same account | shown live on the Books page |
+
+The feed is another team's service: if it is down, the ruling says "second price source unavailable" and rests on Chainlink alone. It is bought only when every other check has passed, and one purchase is reused for 60 seconds.
+
+## On-chain identity
+| What | Link |
+|---|---|
+| ERC-8004 IdentityRegistry on Hedera testnet `0x8004A818BFB912233c491871b3d84c89A494BD9e` (`0.0.7919997`): Naysayer is **agentId 265**, owner `0x43F3…AAe3` | [register tx](https://hashscan.io/testnet/transaction/0xf332a1008eb51dca6d9aff633e6e18dd0f9ec0e3a06616f939ef354b763acfef) |
+| The registry's `tokenURI(265)` | https://naysayer-api.vercel.app/.well-known/agent-registration.json (lists the same registration back) |
+| ENSIP-25 link on `naysayer.eth`: `agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][265]` = `1` | [tx](https://sepolia.etherscan.io/tx/0x5ae3adad8257f2919a98137e25bf93d3590bc0f4591669a91b6c81eeec0d1f6a), resolves through the Universal Resolver |
+
+The ERC-7930 registry address in the ENS key (`0x0001000002012814…`) was derived by us from the ENSIP-25 mainnet example for chain 296; ENSIP-25 is a draft and we found no published example for Hedera.
+
 ## Tachi (Bitcoin Signet): one verdict, two chains
 The same paid verdict that Naysayer anchors on Hedera HCS is enforced by a contract on Bitcoin (Tachi SatVM). The gate verifies Naysayer's EIP-712 signature with `ecrecover` (domain chainId `0x54434849`) and its `Decision` event carries the Hedera HCS sequence number.
 

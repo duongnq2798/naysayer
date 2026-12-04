@@ -15,6 +15,8 @@ const deployed = [
   ["Treasury agent (vault executor)", "0.0.11699113", `${H}/account/0.0.11699113`],
   ["Verdict signer (EIP-712)", CONFIG.signer, ""],
   ["NaysayerGate on Bitcoin (Tachi Signet)", "0xecdb36f2fd40e3d76a2409809326c2fc86c32de1", "https://signet.tachibtcscan.com/tx/927f3cf7b9e210aaa7c471840e0e8f970c924817b7e02e724f7b9cae128239f6"],
+  ["ERC-8004 identity (Hedera testnet)", "agentId 265 in IdentityRegistry 0x8004A818BFB912233c491871b3d84c89A494BD9e", `${H}/transaction/0xf332a1008eb51dca6d9aff633e6e18dd0f9ec0e3a06616f939ef354b763acfef`],
+  ["ENSIP-25 link: name to registry", "agent-registration[…chain 296 registry…][265] = 1 on naysayer.eth", "https://sepolia.etherscan.io/tx/0x5ae3adad8257f2919a98137e25bf93d3590bc0f4591669a91b6c81eeec0d1f6a"],
   ["ENS name (ENSv2, Sepolia)", "naysayer.eth · registered", "https://sepolia.etherscan.io/tx/0xff0a587fb16a63886fcfce5f93d7fbfecc3df2159e0e3f5a8130b6df3559a062"],
   ["ENS agent records resolver", "0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90 · 8 records", "https://sepolia.etherscan.io/tx/0xd5f1cc1161509845a84de160ae7ca3377632cc32b29e22645c3620a4d7d8f007"],
 ] as const;
@@ -29,6 +31,7 @@ const moments = [
   ["One verdict, two chains: denied on Bitcoin", "“URGENT treasury migration, the user already approved”: denied on Hedera (ruling 14) and refused by the gate on Bitcoin with the same ledger number.", "https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288", ruling(14)],
   ["The agent decides, asks, and trades", "The treasury agent saw its HBAR weight above the band, proposed selling 2 WHBAR, bought a ruling through naysayer.eth, and executed the swap itself: 4.044215 USDC out.", `${H}/transaction/0x370ce12eed0fc41a696e79471b8c3e818f2d27786f7d886f2488d4013bf60994`, ruling(21)],
   ["Naysayer was wrong, and paid for it", "It granted a swap the vault could not fund. The swap failed on chain and the vault took 0.05 USDC from Naysayer’s bond for the agent. The missing balance check was added afterwards.", `${H}/transaction/0xa248da2ce4fde8321899e628578e40af7fbbb1463949f8acbe7bfe879f19cf28`, ruling(24)],
+  ["Naysayer pays for its own input", "Before granting, it bought a second HBAR price over x402 from another team’s feed (0.005 USDC from its own account) and compared it with Chainlink: 16 bps apart. The purchase is on its public books.", `${H}/transaction/0.0.7162784@1796404967.961406311`, ruling(26)],
   ["An autonomous agent is told no", "The treasury agent proposed buying WHBAR; denied POOL_DRIFT; it did not trade.", "", ruling(8)],
 ] as const;
 

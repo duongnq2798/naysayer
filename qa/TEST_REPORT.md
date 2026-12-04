@@ -59,6 +59,9 @@ Each row is a real transaction; links are in [`docs/EVIDENCE.md`](../docs/EVIDEN
 | 17 | Bond payout | Ruling 24 granted, swap failed, 0.05 USDC paid from the bond to the agent in the same transaction; books seq 33 |
 | 18 | Vault-balance check after the fix | Read-only probe: a 5 USDC swap against a vault holding 4.23 USDC fails `VAULT_BALANCE` |
 
+| 19 | Naysayer buys a second price over x402 from a third party | Ruling 26 (granted): paid 0.005 USDC, Chainlink vs feed 16 bps apart, cost line on books seq 35 |
+| 20 | ERC-8004 identity + ENSIP-25 | Registered as agentId 265 on Hedera testnet; `tokenURI` returns our registration file; the ENS record resolves to "1" |
+
 ## 3. Negative tests against the public API
 
 Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:

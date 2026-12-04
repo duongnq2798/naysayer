@@ -4,7 +4,7 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 
 ## Business reality
 - **External revenue is $0.00.** Every paid ruling so far was paid by an account we own (the customer and treasury test agents). They are tagged `builder` and excluded from revenue. No other team has integrated yet.
-- **"Pays for its own inputs" is only partly true.** Naysayer's main input cost is model inference, paid off chain in USD; the books record it as an estimate (token usage × list price), not as an on-chain payment. We found no x402-paid data provider on Hedera testnet to buy data from.
+- **Inputs paid on chain:** a second price bought over x402 from a third-party feed, and Hedera network fees. Model inference, the largest cost, is still paid off chain in USD and booked as an estimate. The feed belongs to another hackathon team and may disappear; then rulings rest on one oracle and say so.
 - **Testnet prices are not market prices.** The SaucerSwap testnet pool we trade against prices HBAR about 47× above Chainlink. Our granted swap "made" USDC only because of that mispricing. We make no profitability claim.
 
 ## Product
@@ -22,7 +22,7 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 
 ## ENS
 - The name lives on **Sepolia**, not mainnet.
-- Records use ENSIP-26 keys plus our own `naysayer.*` keys. There is no ENSIP-25 registry link (no ERC-8004 identity yet) and no per-vault subnames.
+- Records use ENSIP-26 and ENSIP-25 keys plus our own `naysayer.*` keys. The ENSIP-25 registry address encoding for Hedera is our own derivation from a draft spec. No ENSIP-31 payment-preference record (its encoding for a Hedera-native token is unspecified) and no per-vault subnames.
 - We run our own text resolver because the public ENSv2 resolver could not be written by a freshly registered v2 name.
 
 ## Tachi

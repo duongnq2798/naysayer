@@ -116,7 +116,7 @@ if (!v.granted) console.log("NAY:", v.reasonName, v.hcs.url);`}</Code>
               </li>
               <li>
                 <strong>Deterministic checks.</strong> Token IDs against an allowlist (never names), the target, caps, oracle freshness, slippage against the oracle, the real
-                pool quote against the oracle, and whether the vault can fund the trade. If the intent names a vault, the vault&rsquo;s own <span className={code}>preview</span>{" "}
+                pool quote against the oracle, and whether the vault can fund the trade. When everything else passes, Naysayer buys a second, independent HBAR price over x402 from a third-party feed and denies if it is more than 2% away from Chainlink. If the intent names a vault, the vault&rsquo;s own <span className={code}>preview</span>{" "}
                 is the source of truth for its mandate.
               </li>
               <li>
@@ -269,6 +269,7 @@ if (!v.granted) console.log("NAY:", v.reasonName, v.hcs.url);`}</Code>
               rows={[
                 ["agent-endpoint[web]", "The API base URL (ENSIP-26)."],
                 ["agent-context", "One paragraph: what it does, the price, the ledger topic."],
+                ["agent-registration[…][265]", "ENSIP-25: links the name to Naysayer's ERC-8004 identity (agentId 265) in the IdentityRegistry on Hedera testnet."],
                 ["naysayer.verdict-signer", "The EIP-712 signing address rulings must recover to."],
                 ["naysayer.hcs-verdicts", "The HCS topic that holds the rulings."],
                 ["naysayer.pay-to", "The Hedera account that receives fees."],
@@ -312,6 +313,8 @@ if (!v.granted) console.log("NAY:", v.reasonName, v.hcs.url);`}</Code>
                 ["HCS verdicts / books", <><Ext href={`${H}/topic/${CONFIG.verdictsTopic}`}>{CONFIG.verdictsTopic}</Ext> / <Ext href={`${H}/topic/${CONFIG.booksTopic}`}>{CONFIG.booksTopic}</Ext></>],
                 ["Fee account", <Ext key="f" href={`${H}/account/${CONFIG.naysayerAccount}`}>{CONFIG.naysayerAccount}</Ext>],
                 ["Verdict signer", CONFIG.signer],
+                ["ERC-8004 identity", "agentId 265 · IdentityRegistry 0x8004A818BFB912233c491871b3d84c89A494BD9e (Hedera testnet)"],
+                ["Second price source", "Vouch x402 feed, usevouch.fly.dev (a third party): 0.005 USDC per purchase, paid by Naysayer"],
                 ["NaysayerGate (Tachi Signet)", "0xecdb36f2fd40e3d76a2409809326c2fc86c32de1"],
                 ["ENS", "naysayer.eth (ENSv2, Sepolia) · resolver 0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90"],
                 ["Tokens", "WHBAR 0.0.15058 · USDC (SaucerSwap) 0.0.5449 · USDC (Circle, fee asset) 0.0.429274"],

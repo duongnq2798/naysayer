@@ -1,0 +1,4 @@
+{
+  "installCommand": "pnpm install --filter @naysayer/web...",
+  "buildCommand": "next build"
+}

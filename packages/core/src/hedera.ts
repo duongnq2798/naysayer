@@ -32,3 +32,12 @@ export const HEDERA_TESTNET = {
     priceAtomic: "10000", // $0.01
   },
 } as const;
+
+/** Our live testnet deployment (public IDs; same as deployments/hedera-testnet.json). */
+export const NAYSAYER_DEPLOYMENT = {
+  vault: { id: "0.0.11727096", address: "0xd54245307da35eeff1786570f344fb2b1358779a" as Address },
+  topics: { verdicts: "0.0.11727107", books: "0.0.11727108" },
+  verdictSigner: "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94" as Address,
+  payTo: "0.0.11699103",
+  builderAccounts: ["0.0.11699103", "0.0.11699113", "0.0.11699114"],
+} as const;

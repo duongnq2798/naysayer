@@ -1,0 +1,8 @@
+contracts
+scripts
+docs
+deployments
+.env
+.env.*
+**/node_modules
+**/.next

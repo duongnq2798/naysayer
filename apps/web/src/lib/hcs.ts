@@ -137,3 +137,15 @@ export async function fetchVerdict(seq: number, init?: RequestInit): Promise<Ver
   if (!j || j.t !== "verdict") return null;
   return { ...j, seq: m.sequence_number, consensus: m.consensus_timestamp } as Verdict;
 }
+
+/** The bond's live balance (fee-asset units), from the Mirror Node. */
+export async function fetchBondBalance(init?: RequestInit): Promise<number | null> {
+  try {
+    const r = await fetch(`${CONFIG.mirror}/api/v1/accounts/${CONFIG.bondId}/tokens?token.id=0.0.429274`, init);
+    if (!r.ok) return null;
+    const j = (await r.json()) as { tokens: { balance: number }[] };
+    return j.tokens[0]?.balance ?? 0;
+  } catch {
+    return null;
+  }
+}

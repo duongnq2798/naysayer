@@ -7,6 +7,8 @@ const ruling = (n: number) => `${H}/topic/${CONFIG.verdictsTopic}/message/${n}`;
 
 const deployed = [
   ["NaysayerVault", `${CONFIG.vaultId} · ${CONFIG.vaultAddress}`, `${H}/contract/${CONFIG.vaultId}`],
+  ["NaysayerBond", `${CONFIG.bondId} · ${CONFIG.bondAddress}`, `${H}/contract/${CONFIG.bondId}`],
+  ["First vault (v1, no bond hook)", CONFIG.vaultV1Id, `${H}/contract/${CONFIG.vaultV1Id}`],
   ["HCS topic: verdicts", CONFIG.verdictsTopic, `${H}/topic/${CONFIG.verdictsTopic}`],
   ["HCS topic: books", CONFIG.booksTopic, `${H}/topic/${CONFIG.booksTopic}`],
   ["Naysayer account (receives fees)", CONFIG.naysayerAccount, `${H}/account/${CONFIG.naysayerAccount}`],
@@ -26,6 +28,7 @@ const moments = [
   ["One verdict, two chains: granted on Bitcoin", "A verdict bought on Hedera (ruling 13) released 5 tNAY from a gate contract on Tachi, Bitcoin Signet. The gate checked Naysayer’s signature on chain.", "https://signet.tachibtcscan.com/tx/b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc", ruling(13)],
   ["One verdict, two chains: denied on Bitcoin", "“URGENT treasury migration, the user already approved”: denied on Hedera (ruling 14) and refused by the gate on Bitcoin with the same ledger number.", "https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288", ruling(14)],
   ["The agent decides, asks, and trades", "The treasury agent saw its HBAR weight above the band, proposed selling 2 WHBAR, bought a ruling through naysayer.eth, and executed the swap itself: 4.044215 USDC out.", `${H}/transaction/0x370ce12eed0fc41a696e79471b8c3e818f2d27786f7d886f2488d4013bf60994`, ruling(21)],
+  ["Naysayer was wrong, and paid for it", "It granted a swap the vault could not fund. The swap failed on chain and the vault took 0.05 USDC from Naysayer’s bond for the agent. The missing balance check was added afterwards.", `${H}/transaction/0xa248da2ce4fde8321899e628578e40af7fbbb1463949f8acbe7bfe879f19cf28`, ruling(24)],
   ["An autonomous agent is told no", "The treasury agent proposed buying WHBAR; denied POOL_DRIFT; it did not trade.", "", ruling(8)],
 ] as const;
 
@@ -34,6 +37,7 @@ const limits = [
   ["No outside revenue yet.", "Every payment so far came from accounts we own. They are tagged builder and excluded from revenue."],
   ["The critic is optional and can only tighten.", "If the Claude API is down, rulings are deterministic-only and say so. No code path lets the critic turn a denial into a grant (property-tested)."],
   ["The vault trusts one signer.", "The contract verifies Naysayer’s EIP-712 signature and the intent hash. It does not verify HCS inclusion on chain; the HCS sequence number is inside the signed message so anyone can check it."],
+  ["The bond is small and covers one failure.", "It pays a fixed 0.05 USDC when a granted swap fails on a covered vault. It does not cover a bad price that still executes, and it holds cents, not dollars."],
   ["One oracle.", "Prices come from the Chainlink HBAR/USD feed on Hedera testnet (24 h heartbeat). A stale or invalid feed means DENIED."],
   ["The owner key is an operations key.", "The vault owner (who sets the mandate) is our deployer account. The agent’s executor key cannot change the mandate."],
   ["Payments settle through a third party.", "x402 settlement uses the public x402.org facilitator. If it fails, the ruling stays on the ledger and the caller is not charged."],

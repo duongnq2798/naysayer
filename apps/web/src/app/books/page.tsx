@@ -1,5 +1,5 @@
 import { PageHead, Ext } from "@/ui/page-head";
-import { CONFIG, fetchBooks, fetchNetworkFees, when, type BookLine } from "@/lib/hcs";
+import { CONFIG, fetchBondBalance, fetchBooks, fetchNetworkFees, when, type BookLine } from "@/lib/hcs";
 
 export const revalidate = 5;
 export const metadata = { title: "Books · NAYSAYER", description: "What Naysayer earned and what it cost, line by line on a public ledger. Payments from our own accounts are never counted as revenue." };
@@ -15,6 +15,8 @@ export default async function Books() {
     error = (e as Error).message;
   }
   const fees = await fetchNetworkFees({ next: { revalidate: 30 } }).catch(() => null);
+  const bondBalance = await fetchBondBalance({ next: { revalidate: 30 } });
+  const bondPayouts = lines.filter((l) => l.t === "cost" && l.what.startsWith("bond payout"));
   const rev = lines.filter((l): l is Extract<BookLine, { t: "rev" }> => l.t === "rev");
   const cost = lines.filter((l): l is Extract<BookLine, { t: "cost" }> => l.t === "cost");
   const ext = rev.filter((r) => r.ext).reduce((s, r) => s + Number(r.amt), 0) / 1e6;
@@ -60,6 +62,20 @@ export default async function Books() {
           </>
         ) : (
           "the Mirror Node did not answer just now."
+        )}
+      </p>
+      <p className="mt-3 rounded-md border border-line bg-surface p-4 text-[15px]">
+        <strong>Bond (skin in the game):</strong>{" "}
+        {bondBalance === null ? (
+          "the Mirror Node did not answer just now."
+        ) : (
+          <>
+            <span className="mono text-[14px]">{(bondBalance / 1e6).toFixed(2)} USDC</span> locked in{" "}
+            <Ext href={`${CONFIG.hashscan}/contract/${CONFIG.bondId}`}>NaysayerBond {CONFIG.bondId}</Ext>, funded from fees. If Naysayer grants a trade and the vault then cannot
+            execute it, the vault takes <span className="mono text-[14px]">0.05 USDC</span> from this bond for the agent, five times the fee. Paid out so far:{" "}
+            <span className="mono text-[14px]">{bondPayouts.length}</span>{" "}
+            {bondPayouts.length === 1 ? "time" : "times"}. See <a className="underline underline-offset-2" href="/docs#bond">how the bond works</a>.
+          </>
         )}
       </p>
       {ext === 0 && (

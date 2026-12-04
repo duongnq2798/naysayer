@@ -199,6 +199,9 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
       const ok = adverse <= m.maxDriftBps;
       add(Reason.POOL_DRIFT, "POOL_DRIFT", ok, `SaucerSwap quote ${out} vs oracle-implied ${implied} (${driftBps} bps; max adverse ${m.maxDriftBps})`);
       if (driftBps > m.maxDriftBps) signals.push(`pool pays ${(driftBps / 100).toFixed(0)}% MORE than the oracle: thin or mispriced testnet pool`);
+    } else if (implied > 0n) {
+      // No quote (no such pool, wrong fee tier, or the quoter call failed): we cannot say the pool can fill this, so deny.
+      add(Reason.POOL_DRIFT, "POOL_DRIFT", false, `no pool quote available for fee tier ${it.poolFee}; refusing to rule a swap we cannot price`);
     }
   }
 

@@ -1,5 +1,5 @@
 import { PageHead, Ext } from "@/ui/page-head";
-import { CONFIG, fetchBooks, when, type BookLine } from "@/lib/hcs";
+import { CONFIG, fetchBooks, fetchNetworkFees, when, type BookLine } from "@/lib/hcs";
 
 export const revalidate = 5;
 export const metadata = { title: "Books · NAYSAYER", description: "What Naysayer earned and what it cost, line by line on a public ledger. Payments from our own accounts are never counted as revenue." };
@@ -14,6 +14,7 @@ export default async function Books() {
   } catch (e) {
     error = (e as Error).message;
   }
+  const fees = await fetchNetworkFees({ next: { revalidate: 30 } }).catch(() => null);
   const rev = lines.filter((l): l is Extract<BookLine, { t: "rev" }> => l.t === "rev");
   const cost = lines.filter((l): l is Extract<BookLine, { t: "cost" }> => l.t === "cost");
   const ext = rev.filter((r) => r.ext).reduce((s, r) => s + Number(r.amt), 0) / 1e6;
@@ -47,6 +48,20 @@ export default async function Books() {
           </div>
         ))}
       </dl>
+      <p className="mt-4 rounded-md border border-line bg-surface p-4 text-[15px]">
+        <strong>Paid on chain by Naysayer itself:</strong>{" "}
+        {fees ? (
+          <>
+            <span className="mono text-[14px]">{(fees.tinybar / 1e8).toFixed(4)} HBAR</span> in network fees across{" "}
+            <span className="mono text-[14px]">{fees.count}</span> transactions{fees.complete ? "" : " (most recent pages only)"}: every ledger entry, the vault deployment and its
+            configuration. Read live from the Mirror Node;{" "}
+            <Ext href={`${CONFIG.hashscan}/account/${CONFIG.naysayerAccount}`}>check the account on HashScan</Ext>. Model inference is paid off chain and appears below as an
+            estimate.
+          </>
+        ) : (
+          "the Mirror Node did not answer just now."
+        )}
+      </p>
       {ext === 0 && (
         <p className="mt-4 rounded-md border border-dashed border-line-strong p-4 text-[15px]">
           <strong>No outside agent has paid yet.</strong> Until one does, external revenue is zero and we say so. Want to be the first? See Integrate.

@@ -97,3 +97,28 @@ export function parseAction(a?: string) {
     unknownToken: !to ? tout : !ti ? tin : null,
   };
 }
+
+/**
+ * Network fees Naysayer's own account has paid on Hedera (every HCS write, deploy and config call), straight from the
+ * Mirror Node. These are on-chain costs anyone can check on HashScan; nothing is estimated.
+ */
+export async function fetchNetworkFees(init?: RequestInit): Promise<{ tinybar: number; count: number; complete: boolean }> {
+  let url: string | null = `/api/v1/transactions?account.id=${CONFIG.naysayerAccount}&limit=100&order=desc`;
+  let tinybar = 0;
+  let count = 0;
+  let pages = 0;
+  while (url && pages < 6) {
+    const r: Response = await fetch(`${CONFIG.mirror}${url}`, init);
+    if (!r.ok) throw new Error(`Mirror Node responded ${r.status}`);
+    const j = (await r.json()) as { transactions: { transaction_id: string; charged_tx_fee: number }[]; links: { next: string | null } };
+    for (const t of j.transactions) {
+      if (t.transaction_id.startsWith(`${CONFIG.naysayerAccount}-`)) {
+        tinybar += t.charged_tx_fee; // only transactions this account paid for
+        count++;
+      }
+    }
+    url = j.links.next;
+    pages++;
+  }
+  return { tinybar, count, complete: !url };
+}

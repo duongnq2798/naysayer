@@ -48,6 +48,7 @@ export type CheckResult = {
   quote?: { amountOut: string; impliedOut: string; driftBps: number };
   tokens: TokenMeta[];
   signals: string[]; // risk hints for the critic (not failures)
+  secondPrice?: SecondPrice;
   source: "vault.preview" | "default-mandate" | "tachi-gate";
 };
 
@@ -118,7 +119,12 @@ export function looksLikeInjection(s: string): boolean {
  * for mandate checks; otherwise the same rules run here against the default mandate.
  * POOL_DRIFT (QuoterV2) is API-only and runs in both cases.
  */
-export async function runChecks(it: Intent, overrides: MandateOverrides = {}): Promise<CheckResult> {
+/** A second, independent price that Naysayer pays for (x402). Injected by the API; absent in read-only use. */
+export type SecondPrice = { price: number; source: string; tx?: string; receipt?: string; cached: boolean; costAtomic?: string; payTo?: string };
+export type CheckDeps = { secondPrice?: () => Promise<SecondPrice | null> };
+const MAX_ORACLE_DIVERGENCE_BPS = 200;
+
+export async function runChecks(it: Intent, overrides: MandateOverrides = {}, deps: CheckDeps = {}): Promise<CheckResult> {
   if (it.chain === "tachi:signet") return runTachiChecks(it);
   const m = {
     ...DEFAULT_MANDATE,
@@ -216,10 +222,28 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
     }
   }
 
+  // Second price source, bought only when it can change the outcome: everything else already passes.
+  let secondPrice: SecondPrice | null | undefined;
+  if (isSwap && oracle && deps.secondPrice && checks.every((c) => c.ok)) {
+    secondPrice = await deps.secondPrice().catch(() => null);
+    if (secondPrice) {
+      const bps = Math.round((Math.abs(secondPrice.price - oracle.price) / oracle.price) * 10_000);
+      const where = secondPrice.source + (secondPrice.cached ? ", cached" : "");
+      add(
+        Reason.FEED_INVALID,
+        "ORACLE_DIVERGENCE",
+        bps <= MAX_ORACLE_DIVERGENCE_BPS,
+        "Chainlink " + oracle.price + " USD vs paid feed " + secondPrice.price + " USD (" + where + "): " + bps + " bps apart (max " + MAX_ORACLE_DIVERGENCE_BPS + ")",
+      );
+    } else {
+      signals.push("second price source unavailable: ruling rests on one oracle");
+    }
+  }
+
   const failing = checks.filter((c) => !c.ok).map((c) => c.code);
   const reason = failing[0] ?? Reason.OK;
   if (oracle && oracle.ageSec > m.maxOracleAge / 2) signals.push("oracle age above half the bound");
-  return { granted: failing.length === 0, reason, failing, checks, oracle, quote: q, tokens, signals, source };
+  return { granted: failing.length === 0, reason, failing, checks, oracle, quote: q, tokens, signals, source, secondPrice: secondPrice ?? undefined };
 }
 
 // ---------------------------------------------------------------------------------------------- Tachi (Bitcoin Signet)

@@ -15,6 +15,7 @@ import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
+import { makeSecondPrice } from "./data.js";
 import { HEDERA_TESTNET, IntentSchema, NAYSAYER_DEPLOYMENT, Reason, idToAddress, reasonName } from "@naysayer/core";
 import { HcsWriter, VerdictSigner, decide, impliedOut, readOracle, type GuardVerdict } from "@naysayer/guard";
 
@@ -39,6 +40,13 @@ const OWN_ACCOUNTS = new Set<string>([PAY_TO, ...deployments.builderAccounts]);
 
 const writer = new HcsWriter(PAY_TO, need("NAYSAYER_PRIVATE_KEY"));
 const signer = new VerdictSigner(need("NAYSAYER_VERDICT_PRIVATE_KEY") as `0x${string}`);
+
+const guardCfg = {
+  writer,
+  signer,
+  topics,
+  secondPrice: makeSecondPrice({ accountId: PAY_TO, privateKeyHex: need("NAYSAYER_PRIVATE_KEY"), writer, booksTopic: topics.books }),
+};
 
 type ReqStore = { payer?: string; verdict?: GuardVerdict };
 const als = new AsyncLocalStorage<ReqStore>();
@@ -115,7 +123,7 @@ app.post("/v1/verdict", async (c) => {
 
   const body = Body.parse(await c.req.json());
   try {
-    const v = await decide({ writer, signer, topics }, body.intent, {
+    const v = await decide(guardCfg, body.intent, {
       caller: payer,
       price: PRICE_TAG,
       overrides: body.context?.mandate,
@@ -169,7 +177,9 @@ app.post("/v1/demo", async (c) => {
     raw.minAmountOut = impliedOut(T.WHBAR.address, T.USDC_SS.address, 100000000n, o.answer).toString();
   }
   try {
-    const v = await decide({ writer, signer, topics }, IntentSchema.parse(raw), { caller: "demo:web", price: "0@demo" });
+    // Free rulings reuse a bought price for up to 10 minutes, so the demo cannot drain what Naysayer earned.
+    const sp = guardCfg.secondPrice;
+    const v = await decide({ ...guardCfg, secondPrice: sp ? () => sp(600_000) : undefined }, IntentSchema.parse(raw), { caller: "demo:web", price: "0@demo" });
     if (v.critic.costUsd > 0) {
       waitUntil(
         writer

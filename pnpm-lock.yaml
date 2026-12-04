@@ -65,6 +65,9 @@ importers:
       '@x402/core':
         specifier: ^2.33.0
         version: 2.33.0
+      '@x402/fetch':
+        specifier: ^2.33.0
+        version: 2.33.0
       '@x402/hedera':
         specifier: ^2.33.0
         version: 2.33.0(protobufjs@8.6.6)

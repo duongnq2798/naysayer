@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Address, Hex } from "viem";
 import { HEDERA_TESTNET, Reason, addressToId, intentHash, reasonName, reasonText, type Intent, type ReasonName } from "@naysayer/core";
-import { runChecks, type CheckResult, type MandateOverrides } from "./checks.js";
+import { runChecks, type CheckDeps, type CheckResult, type MandateOverrides } from "./checks.js";
 import { runCritic, type CriticResult } from "./critic.js";
 import { mergeVerdict } from "./merge.js";
 import { HcsWriter, VerdictSigner, topicNum, type HcsReceipt } from "./ledger.js";
 
-export type GuardConfig = { writer: HcsWriter; signer: VerdictSigner; topics: { verdicts: string; books: string } };
+export type GuardConfig = { writer: HcsWriter; signer: VerdictSigner; topics: { verdicts: string; books: string }; secondPrice?: CheckDeps["secondPrice"] };
 
 export type GuardVerdict = {
   id: string;
@@ -19,6 +19,8 @@ export type GuardVerdict = {
   oracle?: CheckResult["oracle"];
   quote?: CheckResult["quote"];
   tokens: CheckResult["tokens"];
+  /** The paid second price, when one was bought (or reused from cache) for this ruling. */
+  secondPrice?: CheckResult["secondPrice"];
   critic: { status: string; model: string; decision?: string; code?: string; rationale?: string; costUsd: number };
   intentHash: Hex;
   verdict: { intentHash: Hex; granted: boolean; reason: number; issuedAt: string; hcsSeq: string; hcsTopic: string };
@@ -47,7 +49,7 @@ export async function decide(
   opts: { caller: string; price: string; overrides?: MandateOverrides },
 ): Promise<GuardVerdict> {
   const ih = intentHash(it);
-  const checks = await runChecks(it, opts.overrides);
+  const checks = await runChecks(it, opts.overrides, { secondPrice: cfg.secondPrice });
   const critic: CriticResult = await runCritic(it, checks);
   const injectionHeuristic = checks.signals.some((s) => s.includes("instruction-like"));
   const merged = mergeVerdict(
@@ -110,6 +112,7 @@ export async function decide(
     oracle: checks.oracle,
     quote: checks.quote,
     tokens: checks.tokens,
+    secondPrice: checks.secondPrice,
     critic:
       critic.status === "ok"
         ? { status: "ok", model: critic.model, decision: critic.out.decision, code: critic.out.code, rationale: critic.out.rationale, costUsd: critic.costUsd }

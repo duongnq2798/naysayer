@@ -15,6 +15,11 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 - The default mandate for callers without a vault is fixed in code; overrides are limited to oracle age, slippage and drift bounds.
 - The first eight rulings on the ledger have no action summary (the field was added at seq 9), and two Tachi rulings show the recipient as a Hedera-style ID. Ledger entries cannot be edited.
 
+## Bond
+- It holds cents (0.05 USDC after one payout) and pays a fixed 0.05 USDC. It demonstrates the mechanism, not meaningful cover.
+- It covers one failure: a granted swap that then fails on a covered vault. A trade that executes at a poor but permitted price is not covered.
+- The only payout so far came from a scenario we set up ourselves (see `docs/EVIDENCE.md`).
+
 ## ENS
 - The name lives on **Sepolia**, not mainnet.
 - Records use ENSIP-26 keys plus our own `naysayer.*` keys. There is no ENSIP-25 registry link (no ERC-8004 identity yet) and no per-vault subnames.

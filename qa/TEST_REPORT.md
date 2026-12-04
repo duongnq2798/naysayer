@@ -7,13 +7,14 @@ Date: 2026-12-04. Every result below comes from a command that was actually run,
 | Suite | Command | Result |
 |---|---|---|
 | `NaysayerVault` (Hedera vault) | `cd contracts && forge test` | 23 passed |
+| `NaysayerBond` (bond + vault hook) | same | 7 passed |
 | `NaysayerGate` (Tachi gate) | same | 4 passed |
 | `AgentRecordsResolver` (ENS) | same | 3 passed |
 | `@naysayer/core` | `pnpm --filter @naysayer/core test` | 3 passed |
 | `@naysayer/guard` | `pnpm --filter @naysayer/guard test` | 4 passed |
 | TypeScript typecheck | `tsc --noEmit` in all 8 packages | no errors |
 
-Total: **30 contract tests and 7 TypeScript tests, 0 failures.**
+Total: **37 contract tests and 7 TypeScript tests, 0 failures.**
 
 What the contract tests cover:
 - **One test per refusal reason** in the vault: paused, not executor, token not allowlisted (the fake-USDC case), target not allowlisted, over trade cap, over daily cap with rollover at UTC midnight, feed stale, feed invalid (zero answer and a reverting feed), slippage too loose, cooldown, expired, replay (bad nonce), verdict missing, verdict invalid (wrong signer, wrong intent, too old), swap failed (router reverts: no funds move, allowance reset, nonce not consumed).
@@ -53,6 +54,11 @@ Each row is a real transaction; links are in [`docs/EVIDENCE.md`](../docs/EVIDEN
 | 13 | "File a motion" on the public site, three presets | fake-USDC DENIED, broken pool DENIED, fair trade GRANTED. HCS seq 16–19 |
 | 14 | `npm i naysayer naysayer-mcp` in a clean folder | Paid check via `naysayer.eth`: DENIED, signature valid, HCS seq 20. MCP server from npm answered `initialize` and listed `naysayer_check_action` |
 
+| 15 | The AI treasury agent decides and executes a swap itself | 2 WHBAR → 4.044215 USDC. HCS seq 21 |
+| 16 | Reasoning on the ledger + per-ruling page | Seq 22 carries the critic's rationale (660 bytes); `/ruling/22` and its share card render from the ledger |
+| 17 | Bond payout | Ruling 24 granted, swap failed, 0.05 USDC paid from the bond to the agent in the same transaction; books seq 33 |
+| 18 | Vault-balance check after the fix | Read-only probe: a 5 USDC swap against a vault holding 4.23 USDC fails `VAULT_BALANCE` |
+
 ## 3. Negative tests against the public API
 
 Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:
@@ -71,6 +77,9 @@ Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:
 - **Critic output rejected by our schema** (seq 9 run): a valid vote was discarded because of a null optional field. The ruling fell back to deterministic-only and said so. Schema fixed to be strict only about the decision. Not re-tested against that exact output.
 - **One 502** on an unpaid request right after a deploy (cold start). Not reproduced in three retries.
 - **First Tachi deposit claim rejected** ("fee below minimum"); nothing was minted; resent with a fee.
+
+- **Ruling 23's `execute` reverted** (out of gas in the failure path: two HTS `approve` calls plus the bond transfer need about 1.7M gas, we sent 1.6M). No funds moved; retried as ruling 24 with 3.5M.
+- **The web `/docs` route returned 404** on its first deploy because `.vercelignore` excluded every folder named `docs`. Fixed.
 
 ## 5. Not tested
 

@@ -66,6 +66,19 @@ Why our own resolver: ENSv2's `PublicResolverV2` on Sepolia only authorises name
 
 Earlier the same agent, with the vault at 8% HBAR, proposed buying HBAR and was denied twice (`POOL_DRIFT`, seq 8 and 11): it did not trade.
 
+## The bond: Naysayer was wrong, and paid for it
+| What | Link |
+|---|---|
+| Vault v2 (adds the bond hook) `0.0.11731441` · `0x0ad092f2098a4375e29e10546c2aefee1236f96c` | [deploy](https://hashscan.io/testnet/transaction/0xbe9672cc0ea162a7c83ecbc74dd4728807185b03994850e83e20ebde49fa599a). Funds were moved from vault v1 `0.0.11727096`, whose earlier Decision events remain |
+| `NaysayerBond` `0.0.11731452` · `0x8d7d9648281c4b3922b681633de3c8292287aa4e` (payout 0.05 USDC, 24 h withdrawal delay) | [deploy](https://hashscan.io/testnet/transaction/0xc499f9fcf79fdfd3d70bcf54147232ab069614a9d5dbe5851ebc406ace493546) · [covers vault v2](https://hashscan.io/testnet/transaction/0x2b71b71426b489956b818db421651b73f3e169b3e864badcf154105b2faeec25) |
+| Bond funded with 0.10 USDC **from Naysayer's own fee revenue** | tx `0.0.11699103@1796402617.006365494` |
+| Ruling 24: GRANTED for a 2 WHBAR swap while the vault held 1 WHBAR (Naysayer did not check the vault's balance) | [HCS seq 24](https://hashscan.io/testnet/topic/0.0.11727107/message/24) |
+| The swap failed on chain; inside the same transaction the vault claimed the bond: **0.05 USDC paid to the agent**, `Decision(false, SWAP_FAILED)` | [tx](https://hashscan.io/testnet/transaction/0xa248da2ce4fde8321899e628578e40af7fbbb1463949f8acbe7bfe879f19cf28) |
+| The payout recorded as a cost on the public books | [books seq 33](https://hashscan.io/testnet/topic/0.0.11727108/message/33) |
+| The gap closed: the guard now reads the vault's balance (`VAULT_BALANCE` check) | `packages/guard/src/checks.ts` |
+
+How this run was set up, plainly: we drained the vault to 1 WHBAR on purpose to exercise the bond. The miss it exposed was real (the guard had no balance check), and the payout was a real on-chain transfer. The attempt before it (ruling 23) [reverted](https://hashscan.io/testnet/transaction/0x6a83843c72e0d279ea9662ee016ea6bf32d082c82877ea50b6c66789f563743a) because our gas limit was too low for the failure path (each HTS `approve` costs about 700k gas).
+
 ## Tachi (Bitcoin Signet): one verdict, two chains
 The same paid verdict that Naysayer anchors on Hedera HCS is enforced by a contract on Bitcoin (Tachi SatVM). The gate verifies Naysayer's EIP-712 signature with `ecrecover` (domain chainId `0x54434849`) and its `Decision` event carries the Hedera HCS sequence number.
 

@@ -28,6 +28,9 @@ Scope: a hackathon build on testnets. Nothing here has been audited by a third p
 | The model builds arbitrary transactions | The proposer returns only direction and size. Token addresses, router, minimum output, nonce and deadline are set by code | `apps/agent/src/run.ts` | Code review |
 | Fake revenue | Payments from our own accounts are tagged `ext:false` on the ledger and excluded from every total | `routes.ts`, web Books page | Live (books seq 2–) |
 
+| Naysayer grants something that cannot execute | Bond: the vault claims a fixed payout for the executor when a GRANTED swap fails; the bond re-verifies the ruling, pays once per ledger entry, only to covered vaults; withdrawals wait 24 h | `NaysayerBond.sol`, vault `execute` | Foundry (7) + live (ruling 24) |
+| Vault cannot fund the trade | Guard reads the vault's token balance before ruling | `checks.ts` (`VAULT_BALANCE`) | Read-only live probe |
+
 ## Known weaknesses
 
 1. **Single signer, hot key.** One verdict key signs every ruling and sits in a serverless environment variable. If it leaks, an attacker can sign GRANTED for any vault that trusts it. The vault's own mandate checks (allowlists, caps, slippage floor) still apply, which bounds the damage. No rotation mechanism exists besides the owner calling `setParams`.
@@ -40,6 +43,9 @@ Scope: a hackathon build on testnets. Nothing here has been audited by a third p
 8. **Third-party trust:** the x402.org facilitator for settlement, the Hedera JSON-RPC relay and Mirror Node for reads, the Anthropic API for the critic.
 9. **`AgentRecordsResolver` is owner-writable.** Whoever holds the Sepolia key can repoint `naysayer.eth`, including the pinned signer. The SDK's ENS pinning is only as strong as that key.
 10. **Web app:** read-only, no wallet connection, no user input sent to a server. Token names and memos are not rendered as HTML. No CSP headers were configured.
+
+11. **The bond can be gamed by a vault owner in principle**: an owner who controls both the vault's balance and its executor could drain the vault after a GRANTED ruling to trigger a payout. The balance check narrows this to the ruling's validity window; the payout is capped at 0.05 USDC per ruling and the bond covers only vaults Naysayer chooses.
+12. **The failure path is gas-heavy on Hedera** (about 1.7M gas). An executor that sends too little gas gets a revert instead of a `Decision` event.
 
 ## What we did not do
 

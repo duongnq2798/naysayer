@@ -48,6 +48,8 @@ Naysayer is a separate agent that sells one thing: a **ruling**.
   swap via SaucerSwap V2, or Decision(false)       release tokens, or Decision(false)
 ```
 
+6. **Skin in the game.** Naysayer locks part of its fee revenue in a **bond** contract. If it grants a trade and the vault then cannot execute it, the vault takes a payout for the agent from that bond in the same transaction. It has paid once (ruling 24).
+
 Naysayer also keeps **public books** on a second HCS topic: every payment received and every inference cost. Payments from accounts we own are tagged `builder` and never counted as revenue.
 
 ## What you can verify right now
@@ -59,6 +61,7 @@ Every row links to a transaction in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Ledger first, money second**: in every paid ruling the HCS consensus time is about two seconds earlier than the payment's.
 - The **critic tightening** a trade that passed every deterministic check.
 - An **autonomous treasury agent** (Claude proposes, code sets the limits) that found Naysayer through ENS, paid, was told no, and did not trade.
+- **Naysayer paying for its own mistake**: it granted a swap the vault could not fund, the swap failed, and its bond paid the agent 0.05 USDC on chain.
 - **One verdict, two chains**: the same ruling bought on Hedera was enforced by a contract on Bitcoin Signet, once granted and once denied, with the Hedera ledger number in the Bitcoin-side event.
 
 Honest numbers: **external revenue is $0.00**. Every payment so far came from our own test accounts. The Books page says so.
@@ -131,7 +134,7 @@ Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). T
 ## Repository
 
 ```
-contracts/        Foundry: NaysayerVault (Hedera), NaysayerGate + tNAY (Tachi), AgentRecordsResolver (ENS), 30 tests
+contracts/        Foundry: NaysayerVault (Hedera), NaysayerGate + tNAY (Tachi), AgentRecordsResolver (ENS), NaysayerBond, 37 tests
 packages/core     reason codes, intent schema + EIP-712 hashing, pinned testnet IDs, HCS schemas, vault ABI
 packages/guard    checks, critic, tighten-only merge, HCS writer, verdict signer, the decide() pipeline
 packages/sdk      `naysayer`: connect by URL or ENS name, paid check(), signature verification, CLI
@@ -149,7 +152,7 @@ Requirements: Node 22+, pnpm 10, Foundry.
 
 ```bash
 pnpm install
-cd contracts && forge test          # 30 tests
+cd contracts && forge test          # 37 tests
 pnpm --filter @naysayer/core test   # 3 tests
 pnpm --filter @naysayer/guard test  # 4 tests
 ```

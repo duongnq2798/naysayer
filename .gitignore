@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+out/
+cache/
+broadcast/
+contracts/out/
+contracts/cache/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel
+deployments/*.local.json

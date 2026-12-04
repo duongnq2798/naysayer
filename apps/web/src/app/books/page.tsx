@@ -53,8 +53,8 @@ export default async function Books() {
         {fees ? (
           <>
             <span className="mono text-[14px]">{(fees.tinybar / 1e8).toFixed(4)} HBAR</span> in network fees across{" "}
-            <span className="mono text-[14px]">{fees.count}</span> transactions{fees.complete ? "" : " (most recent pages only)"}: every ledger entry, the vault deployment and its
-            configuration. Read live from the Mirror Node;{" "}
+            <span className="mono text-[14px]">{fees.count}</span> transactions it submitted directly{fees.complete ? "" : " (most recent only)"}: ledger entries, topic creation and account
+            operations. Gas for contract calls sent through the JSON-RPC relay is charged separately and is not in this figure. Read live from the Mirror Node;{" "}
             <Ext href={`${CONFIG.hashscan}/account/${CONFIG.naysayerAccount}`}>check the account on HashScan</Ext>. Model inference is paid off chain and appears below as an
             estimate.
           </>

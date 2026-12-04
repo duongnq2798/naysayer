@@ -5,15 +5,57 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "bin": { "naysayer": "./src/cli.ts" },
+  "bin": {
+    "naysayer": "./src/cli.ts"
+  },
   "license": "MIT",
-  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "build": "tsup"
+  },
   "dependencies": {
     "@hiero-ledger/sdk": "^2.91.0",
-    "@naysayer/core": "workspace:*",
     "@x402/core": "^2.33.0",
     "@x402/fetch": "^2.33.0",
     "@x402/hedera": "^2.33.0",
-    "viem": "^2.58.0"
+    "viem": "^2.58.0",
+    "zod": "^4.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duongnq2798/naysayer.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://naysayer.vercel.app",
+  "keywords": [
+    "hedera",
+    "x402",
+    "ai-agents",
+    "guardrails",
+    "ens",
+    "mcp",
+    "defi"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "naysayer": "./dist/cli.js"
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "@naysayer/core": "workspace:*"
   }
 }

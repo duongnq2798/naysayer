@@ -172,15 +172,16 @@ importers:
       zod:
         specifier: ^4.0.0
         version: 4.6.7
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
 
   packages/sdk:
     dependencies:
       '@hiero-ledger/sdk':
         specifier: ^2.91.0
         version: 2.91.0
-      '@naysayer/core':
-        specifier: workspace:*
-        version: link:../core
       '@x402/core':
         specifier: ^2.33.0
         version: 2.33.0
@@ -193,6 +194,16 @@ importers:
       viem:
         specifier: ^2.58.0
         version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+    devDependencies:
+      '@naysayer/core':
+        specifier: workspace:*
+        version: link:../core
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.34)(tsx@4.23.15)(typescript@5.9.3)
 
   scripts:
     dependencies:

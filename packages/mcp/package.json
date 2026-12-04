@@ -3,12 +3,44 @@
   "version": "0.1.0",
   "description": "MCP server: lets any agent ask NAYSAYER for a paid, HCS-anchored pre-trade verdict.",
   "type": "module",
-  "bin": { "naysayer-mcp": "./src/server.ts" },
+  "bin": {
+    "naysayer-mcp": "./src/server.ts"
+  },
   "license": "MIT",
-  "scripts": { "typecheck": "tsc --noEmit -p .", "start": "tsx src/server.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "start": "tsx src/server.ts",
+    "build": "tsup"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
     "naysayer": "workspace:*",
     "zod": "^4.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duongnq2798/naysayer.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://naysayer.vercel.app",
+  "keywords": [
+    "mcp",
+    "hedera",
+    "x402",
+    "ai-agents",
+    "guardrails"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "bin": {
+      "naysayer-mcp": "./dist/server.js"
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0"
   }
 }

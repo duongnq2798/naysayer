@@ -1,4 +1,9 @@
 {
   "installCommand": "pnpm install --filter @naysayer/api...",
-  "functions": { "src/index.ts": { "maxDuration": 60 } }
+  "buildCommand": "pnpm bundle",
+  "functions": {
+    "src/index.ts": {
+      "maxDuration": 60
+    }
+  }
 }

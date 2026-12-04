@@ -51,6 +51,9 @@ export type CheckResult = {
 };
 
 export const rpc: PublicClient = createPublicClient({ transport: http(HEDERA_TESTNET.rpc) }) as PublicClient;
+// viem's contract-call generics differ between resolver setups (local vs. hosted build); results are typed by hand below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const call: any = rpc;
 
 const clamp = (v: number | undefined, lo: number, hi: number, d: number) =>
   v === undefined || !Number.isFinite(v) ? d : Math.min(hi, Math.max(lo, Math.floor(v)));
@@ -69,11 +72,11 @@ export async function tokenMeta(address: string): Promise<TokenMeta> {
 }
 
 export async function readOracle() {
-  const [, answer, , updatedAt] = await rpc.readContract({
+  const [, answer, , updatedAt] = (await call.readContract({
     address: HEDERA_TESTNET.chainlink.HBAR_USD,
     abi: aggregatorAbi,
     functionName: "latestRoundData",
-  });
+  })) as readonly [bigint, bigint, bigint, bigint, bigint];
   const now = Math.floor(Date.now() / 1000);
   return { answer, price: Number(answer) / 1e8, updatedAt: Number(updatedAt), ageSec: now - Number(updatedAt) };
 }
@@ -90,12 +93,12 @@ export function impliedOut(tokenIn: string, tokenOut: string, amountIn: bigint, 
 
 async function quote(it: Intent): Promise<bigint | null> {
   try {
-    const { result } = await rpc.simulateContract({
+    const { result } = (await call.simulateContract({
       address: HEDERA_TESTNET.saucerswap.quoterV2.address,
       abi: quoterAbi,
       functionName: "quoteExactInputSingle",
       args: [{ tokenIn: it.tokenIn, tokenOut: it.tokenOut, amountIn: it.amountIn, fee: it.poolFee, sqrtPriceLimitX96: 0n }],
-    });
+    })) as { result: readonly [bigint, bigint, number, bigint] };
     return result[0];
   } catch {
     return null;
@@ -146,7 +149,7 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
   if (it.vault !== ZERO && it.chain === "hedera:testnet") {
     source = "vault.preview";
     try {
-      const [allowed, reason] = (await rpc.readContract({
+      const [allowed, reason] = (await call.readContract({
         address: it.vault as Address,
         abi: naysayerVaultAbi,
         functionName: "preview",

@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "typecheck": "tsc --noEmit -p ."
+    "dev": "tsx watch src/local.ts",
+    "start": "tsx src/local.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "bundle": "tsup"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.0",
@@ -17,6 +18,11 @@
     "dotenv": "^17.0.0",
     "hono": "^4.10.0",
     "viem": "^2.58.0",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@hiero-ledger/sdk": "^2.91.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0"
   }
 }

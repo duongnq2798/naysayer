@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { Anthropic } from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { Intent } from "@naysayer/core";
 import type { CheckResult } from "./checks.js";

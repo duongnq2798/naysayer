@@ -12,7 +12,7 @@ export const CONFIG = {
   naysayerAccount: "0.0.11699103",
   /** Accounts we own. Their payments are internal and never revenue. */
   builderAccounts: ["0.0.11699103", "0.0.11699113", "0.0.11699114"],
-  apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "",
+  apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "https://naysayer-api.vercel.app",
 } as const;
 
 export type Verdict = {

@@ -61,12 +61,10 @@ if (!v.granted) throw new Error("NAY: " + v.reasonName);  // v.hcs.url is the re
         title="File a motion"
         lead="Ask before your agent trades. One call, one cent of testnet USDC, and you get a signed ruling with a ledger receipt. If the answer is no, your agent just saved itself a bad trade."
       />
-      {!CONFIG.apiUrl && (
-        <p className="mb-8 rounded-md border border-dashed border-line-strong p-4 text-[15px]">
-          <strong>The public endpoint is not live yet.</strong> The snippets below work against a local API today (<span className="mono text-[13px]">pnpm api</span> in the repo).
-          The packages are not on npm yet either; install from the repository for now.
-        </p>
-      )}
+      <p className="mb-8 rounded-md border border-dashed border-line-strong p-4 text-[15px]">
+        Live endpoint: <span className="mono text-[13px]">{api}/v1/verdict</span> (Hedera testnet). The npm packages are not published yet; until then, install from the
+        repository.
+      </p>
       <h2 className={h2}>1 · What you need</h2>
       <ul className="mt-3 max-w-[70ch] list-disc space-y-1 pl-5 text-[16px]">
         <li>

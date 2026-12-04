@@ -1,7 +1,8 @@
-contracts
-scripts
-docs
-deployments
+/contracts
+/scripts
+/docs
+/qa
+/deployments
 .env
 .env.*
 **/node_modules

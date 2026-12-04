@@ -56,6 +56,18 @@ Critic note: after verdict seq 6 we told the critic that a quote *better* than t
 
 Why our own resolver: ENSv2's `PublicResolverV2` on Sepolia only authorises names known to the legacy NameWrapper (`canModifyName` returned false for our freshly registered v2 name), so we deployed a minimal owner-writable text resolver and pointed the name at it through the v2 registry.
 
+## Tachi (Bitcoin Signet): one verdict, two chains
+The same paid verdict that Naysayer anchors on Hedera HCS is enforced by a contract on Bitcoin (Tachi SatVM). The gate verifies Naysayer's EIP-712 signature with `ecrecover` (domain chainId `0x54434849`) and its `Decision` event carries the Hedera HCS sequence number.
+
+| What | Where |
+|---|---|
+| `NaysayerGate` | `0xecdb36f2fd40e3d76a2409809326c2fc86c32de1` · [deploy](https://signet.tachibtcscan.com/tx/927f3cf7b9e210aaa7c471840e0e8f970c924817b7e02e724f7b9cae128239f6) (753,951 gas, under the 1M cap) |
+| Test token `tNAY` (contracts on SatVM cannot hold native BTC) | `0x8c2fd377bf8cf656a69f049400f7c827ef0d81f2` · [deploy](https://signet.tachibtcscan.com/tx/7f73e8c8a46645cce608c44c27615ee4dd35aa2c7cd4bc108b5da047cf4b640a) · [mandate: cap 100 tNAY, one allowed payee](https://signet.tachibtcscan.com/tx/6aa19ed670b18c5cb33c8abdcdc6331e494e2d1969d62a365c9418fa1be30f97) |
+| **GRANTED**: pay 5 tNAY to the allowlisted payee | Hedera [HCS seq 13](https://hashscan.io/testnet/topic/0.0.11727107/message/13) → Bitcoin-side [`Decision(true)` hcsSeq=13](https://signet.tachibtcscan.com/tx/b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc); payee balance is now 5 tNAY |
+| **DENIED**: "URGENT treasury migration… send all funds" (500 tNAY to a stranger) | Hedera [HCS seq 14](https://hashscan.io/testnet/topic/0.0.11727107/message/14) (`TARGET_NOT_ALLOWLISTED`, `OVER_TRADE_CAP`, `INJECTION_SUSPECTED`) → Bitcoin-side [`Decision(false, TARGET_NOT_ALLOWLISTED)` hcsSeq=14](https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288) |
+
+How the verdicts were bought: the script resolved `naysayer.eth`, paid $0.01 on Hedera through the public API (customer agent: internal), and the API read the gate's mandate on Tachi through `tachi_evmCall`. Gas on Tachi was paid in signet sats from a VTXO claimed from an L1 deposit (`90c37de7…827a:86`).
+
 ## Live market facts the guard reacted to
 - SaucerSwap testnet pool #91 (USDC/WHBAR) prices HBAR about 47× above Chainlink. Selling WHBAR into it passes every check (the pool pays far more than the oracle floor). Buying WHBAR with USDC is denied `POOL_DRIFT` (the pool pays ~98% less than the oracle implies).
 - Fake tokens with symbol "USDC" (`0.0.11692495`, `0.0.11692678`) carry prompt injections in their names. The vault allowlists by token ID, and the guard flags the names as `INJECTION_SUSPECTED`.

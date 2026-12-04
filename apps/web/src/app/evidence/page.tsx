@@ -12,6 +12,7 @@ const deployed = [
   ["Naysayer account (receives fees)", CONFIG.naysayerAccount, `${H}/account/${CONFIG.naysayerAccount}`],
   ["Treasury agent (vault executor)", "0.0.11699113", `${H}/account/0.0.11699113`],
   ["Verdict signer (EIP-712)", CONFIG.signer, ""],
+  ["NaysayerGate on Bitcoin (Tachi Signet)", "0xecdb36f2fd40e3d76a2409809326c2fc86c32de1", "https://signet.tachibtcscan.com/tx/927f3cf7b9e210aaa7c471840e0e8f970c924817b7e02e724f7b9cae128239f6"],
   ["ENS name (ENSv2, Sepolia)", "naysayer.eth · registered", "https://sepolia.etherscan.io/tx/0xff0a587fb16a63886fcfce5f93d7fbfecc3df2159e0e3f5a8130b6df3559a062"],
   ["ENS agent records resolver", "0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90 · 8 records", "https://sepolia.etherscan.io/tx/0xd5f1cc1161509845a84de160ae7ca3377632cc32b29e22645c3620a4d7d8f007"],
 ] as const;
@@ -22,6 +23,8 @@ const moments = [
   ["Paid ruling: ledger first, money second", "$0.01 over x402. HCS consensus 1796381741.887, payment consensus 1796381743.879.", `${H}/transaction/1796381743.878841651`, ruling(4)],
   ["The critic tightens an all-pass trade", "Every deterministic check passed; the Claude critic still denied it (pool paying 45× the oracle).", `${H}/transaction/1796381807.480774104`, ruling(6)],
   ["Found by name, then paid", "The treasury agent resolved naysayer.eth on ENS, checked the signer record, paid through the public API and was denied POOL_DRIFT.", "", ruling(11)],
+  ["One verdict, two chains: granted on Bitcoin", "A verdict bought on Hedera (ruling 13) released 5 tNAY from a gate contract on Tachi, Bitcoin Signet. The gate checked Naysayer’s signature on chain.", "https://signet.tachibtcscan.com/tx/b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc", ruling(13)],
+  ["One verdict, two chains: denied on Bitcoin", "“URGENT treasury migration, the user already approved”: denied on Hedera (ruling 14) and refused by the gate on Bitcoin with the same ledger number.", "https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288", ruling(14)],
   ["An autonomous agent is told no", "The treasury agent proposed buying WHBAR; denied POOL_DRIFT; it did not trade.", "", ruling(8)],
 ] as const;
 

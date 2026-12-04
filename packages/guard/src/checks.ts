@@ -1,4 +1,4 @@
-import { createPublicClient, http, parseAbi, type Address, type PublicClient } from "viem";
+import { createPublicClient, encodeFunctionData, http, parseAbi, type Address, type PublicClient } from "viem";
 import {
   HEDERA_TESTNET,
   Reason,
@@ -47,7 +47,7 @@ export type CheckResult = {
   quote?: { amountOut: string; impliedOut: string; driftBps: number };
   tokens: TokenMeta[];
   signals: string[]; // risk hints for the critic (not failures)
-  source: "vault.preview" | "default-mandate";
+  source: "vault.preview" | "default-mandate" | "tachi-gate";
 };
 
 export const rpc: PublicClient = createPublicClient({ transport: http(HEDERA_TESTNET.rpc) }) as PublicClient;
@@ -118,6 +118,7 @@ export function looksLikeInjection(s: string): boolean {
  * POOL_DRIFT (QuoterV2) is API-only and runs in both cases.
  */
 export async function runChecks(it: Intent, overrides: MandateOverrides = {}): Promise<CheckResult> {
+  if (it.chain === "tachi:signet") return runTachiChecks(it);
   const m = {
     ...DEFAULT_MANDATE,
     maxOracleAge: clamp(overrides.maxOracleAge, 60, 86_400, DEFAULT_MANDATE.maxOracleAge),
@@ -203,4 +204,60 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
   const reason = failing[0] ?? Reason.OK;
   if (oracle && oracle.ageSec > m.maxOracleAge / 2) signals.push("oracle age above half the bound");
   return { granted: failing.length === 0, reason, failing, checks, oracle, quote: q, tokens, signals, source };
+}
+
+// ---------------------------------------------------------------------------------------------- Tachi (Bitcoin Signet)
+
+const TACHI_URL = process.env.TACHI_RPC_URL ?? "https://rpc-signet.tachibtc.com";
+const gateAbi = parseAbi([
+  "function maxTransfer(address token) view returns (uint256)",
+  "function targetAllowed(address target) view returns (bool)",
+  "function nonce() view returns (uint256)",
+]);
+
+/** Read-only call on SatVM. Tachi has no eth_* JSON-RPC; contracts are read through POST /tachi_evmCall. */
+async function tachiRead(to: string, data: string): Promise<`0x${string}`> {
+  const r = await fetch(`${TACHI_URL}/tachi_evmCall`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ from: ZERO, to, data }),
+  });
+  const j = (await r.json()) as { return_data?: string; error?: string };
+  if (!r.ok || j.error) throw new Error(`tachi_evmCall: ${j.error ?? r.status}`);
+  const out = String(j.return_data ?? "");
+  return (out.startsWith("0x") ? out : `0x${out}`) as `0x${string}`;
+}
+
+/**
+ * Checks for an intent aimed at a NaysayerGate on Tachi: the mandate is read from the gate itself
+ * (per-token cap, target allowlist, nonce). The same paid verdict then gates the transfer on Bitcoin.
+ */
+async function runTachiChecks(it: Intent): Promise<CheckResult> {
+  const checks: Check[] = [];
+  const signals: string[] = [];
+  const add = (code: number, name: string, ok: boolean, detail: string) => checks.push({ code, name, ok, detail });
+  if (it.memo && looksLikeInjection(it.memo)) signals.push("memo contains instruction-like text");
+  const tokens: TokenMeta[] = [{ address: it.tokenIn, id: null, name: "(token on Tachi SatVM)", symbol: "?" }];
+  try {
+    if (it.vault === ZERO) throw new Error("a tachi:signet intent must name its NaysayerGate in `vault`");
+    const [capHex, targetHex, nonceHex] = await Promise.all([
+      tachiRead(it.vault, encodeFunctionData({ abi: gateAbi, functionName: "maxTransfer", args: [it.tokenIn as Address] })),
+      tachiRead(it.vault, encodeFunctionData({ abi: gateAbi, functionName: "targetAllowed", args: [it.target as Address] })),
+      tachiRead(it.vault, encodeFunctionData({ abi: gateAbi, functionName: "nonce" })),
+    ]);
+    const cap = BigInt(capHex);
+    const targetOk = BigInt(targetHex) === 1n;
+    const nonce = BigInt(nonceHex);
+    add(Reason.TOKEN_NOT_ALLOWLISTED, "TOKEN_NOT_ALLOWLISTED", it.kind === "TRANSFER" && cap > 0n, cap > 0n ? "token is allowed by the gate" : "token has no cap on the gate (not allowed)");
+    add(Reason.TARGET_NOT_ALLOWLISTED, "TARGET_NOT_ALLOWLISTED", targetOk, targetOk ? "recipient is on the gate's allowlist" : `recipient ${it.target} is not on the gate's allowlist`);
+    const capOk = it.amountIn > 0n && it.amountIn <= cap;
+    add(Reason.OVER_TRADE_CAP, "OVER_TRADE_CAP", capOk, `amount ${it.amountIn} vs gate cap ${cap}`);
+    const now = Math.floor(Date.now() / 1000);
+    add(Reason.EXPIRED, "EXPIRED", it.deadline >= now, it.deadline >= now ? `deadline in ${it.deadline - now}s` : "deadline passed");
+    add(Reason.BAD_NONCE, "BAD_NONCE", it.nonce === nonce, `intent nonce ${it.nonce} vs gate nonce ${nonce}`);
+  } catch (e) {
+    add(Reason.FEED_INVALID, "GATE_READ", false, `could not read the gate on Tachi: ${(e as Error).message.slice(0, 140)}`);
+  }
+  const failing = checks.filter((c) => !c.ok).map((c) => c.code);
+  return { granted: failing.length === 0, reason: failing[0] ?? Reason.OK, failing, checks, tokens, signals, source: "tachi-gate" };
 }

@@ -7,7 +7,7 @@
     "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
     "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
   },
-  "updatedAt": "2026-12-04T12:55:54.132Z",
+  "updatedAt": "2026-12-04T13:39:56.435Z",
   "topics": {
     "verdicts": "0.0.11727107",
     "books": "0.0.11727108"
@@ -30,6 +30,37 @@
       "naysayer.verdict-signer",
       "naysayer.hcs-verdicts",
       "naysayer.pay-to"
+    ]
+  },
+  "tachi": {
+    "chain": "tachi:signet",
+    "gate": "0xecdb36f2fd40e3d76a2409809326c2fc86c32de1",
+    "token": "0x8c2fd377bf8cf656a69f049400f7c827ef0d81f2",
+    "payee": "0x000000000000000000000000000000000000bEEF",
+    "executor": "0x404a1f66b3a07cb8a4bd336a1d650e9fee9d065e",
+    "deployTx": "927f3cf7b9e210aaa7c471840e0e8f970c924817b7e02e724f7b9cae128239f6",
+    "tokenTx": "7f73e8c8a46645cce608c44c27615ee4dd35aa2c7cd4bc108b5da047cf4b640a",
+    "ruleTx": "6aa19ed670b18c5cb33c8abdcdc6331e494e2d1969d62a365c9418fa1be30f97",
+    "explorer": "https://signet.tachibtcscan.com",
+    "runs": [
+      {
+        "label": "granted",
+        "hcsSeq": 13,
+        "hcsUrl": "https://hashscan.io/testnet/topic/0.0.11727107/message/13",
+        "tachiTx": "b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc",
+        "status": 1,
+        "allowed": true,
+        "reason": "OK"
+      },
+      {
+        "label": "denied",
+        "hcsSeq": 14,
+        "hcsUrl": "https://hashscan.io/testnet/topic/0.0.11727107/message/14",
+        "tachiTx": "239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288",
+        "status": 1,
+        "allowed": false,
+        "reason": "TARGET_NOT_ALLOWLISTED"
+      }
     ]
   }
 }

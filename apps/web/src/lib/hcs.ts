@@ -84,6 +84,8 @@ const TOKENS: Record<string, { sym: string; dec: number }> = {
 export function parseAction(a?: string) {
   if (!a) return null;
   const swap = /^SWAP (\S+)>(\S+) in=(\d+) min=(\d+)$/.exec(a);
+  const xfer = /^TRANSFER (\S+) in=(\d+) to=(\S+)$/.exec(a);
+  if (xfer) return { text: `Transfer ${xfer[2]} units of ${xfer[1]!.slice(0, 10)}… to ${xfer[3]!.slice(0, 10)}…`, unknownToken: null as string | null };
   if (!swap) return { text: a, unknownToken: null as string | null };
   const [, tin, tout, amt] = swap as unknown as [string, string, string, string];
   const ti = TOKENS[tin];

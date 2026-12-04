@@ -32,7 +32,10 @@ async function run(label: string, raw: Record<string, unknown>) {
   ] as const;
   const data = encodeFunctionData({ abi: naysayerVaultAbi, functionName: "execute", args: args as any });
   const est = await publicClient.estimateGas({ account: treasury.account, to: vault, data });
-  const hash: Hex = await treasury.sendTransaction({ to: vault, data, gas: (est * 13n) / 10n });
+  // Hashio under-estimates HTS system-contract calls (approve/transfer on token facades): a granted swap
+  // needs a fixed headroom or the facade approve fails with INSUFFICIENT_GAS.
+  const gas = v.granted ? BigInt(process.env.SWAP_GAS ?? 1_250_000) : (est * 13n) / 10n;
+  const hash: Hex = await treasury.sendTransaction({ to: vault, data, gas });
   const rc = await publicClient.waitForTransactionReceipt({ hash });
   for (const log of rc.logs) {
     try {

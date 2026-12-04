@@ -1,0 +1,14 @@
+{
+  "name": "naysayer-mcp",
+  "version": "0.1.0",
+  "description": "MCP server: lets any agent ask NAYSAYER for a paid, HCS-anchored pre-trade verdict.",
+  "type": "module",
+  "bin": { "naysayer-mcp": "./src/server.ts" },
+  "license": "MIT",
+  "scripts": { "typecheck": "tsc --noEmit -p .", "start": "tsx src/server.ts" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "naysayer": "workspace:*",
+    "zod": "^4.0.0"
+  }
+}

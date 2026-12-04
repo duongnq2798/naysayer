@@ -35,7 +35,11 @@ export const HEDERA_TESTNET = {
 
 /** Our live testnet deployment (public IDs; same as deployments/hedera-testnet.json). */
 export const NAYSAYER_DEPLOYMENT = {
-  vault: { id: "0.0.11727096", address: "0xd54245307da35eeff1786570f344fb2b1358779a" as Address },
+  vault: { id: "0.0.11731441", address: "0x0ad092f2098a4375e29e10546c2aefee1236f96c" as Address },
+  /** First vault (no bond hook). Its Decision events remain as evidence. */
+  vaultV1: { id: "0.0.11727096", address: "0xd54245307da35eeff1786570f344fb2b1358779a" as Address },
+  /** NaysayerBond: pays the executor when a GRANTED ruling's swap fails. Bond asset = the fee asset. */
+  bond: { id: "0.0.11731452", address: "0x8d7d9648281c4b3922b681633de3c8292287aa4e" as Address, payoutAtomic: "50000" },
   topics: { verdicts: "0.0.11727107", books: "0.0.11727108" },
   verdictSigner: "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94" as Address,
   payTo: "0.0.11699103",

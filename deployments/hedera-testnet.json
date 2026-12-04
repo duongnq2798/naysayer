@@ -1,13 +1,13 @@
 {
   "vault": {
-    "address": "0xd54245307da35eeff1786570f344fb2b1358779a",
-    "id": "0.0.11727096",
-    "deployTx": "0xf1896d670b278044958b29d4dfe3bd8f5c1d1b059e35adca53e23a129edbb843",
+    "address": "0x0ad092f2098a4375e29e10546c2aefee1236f96c",
+    "id": "0.0.11731441",
+    "deployTx": "0xbe9672cc0ea162a7c83ecbc74dd4728807185b03994850e83e20ebde49fa599a",
     "owner": "0x43F3325CE07720bf3870FEd0063f54E3EfDAAAe3",
     "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
     "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
   },
-  "updatedAt": "2026-12-04T13:39:56.435Z",
+  "updatedAt": "2026-12-04T16:44:01.640Z",
   "topics": {
     "verdicts": "0.0.11727107",
     "books": "0.0.11727108"
@@ -62,5 +62,29 @@
         "reason": "TARGET_NOT_ALLOWLISTED"
       }
     ]
+  },
+  "vaultV1": {
+    "address": "0xd54245307da35eeff1786570f344fb2b1358779a",
+    "id": "0.0.11727096",
+    "deployTx": "0xf1896d670b278044958b29d4dfe3bd8f5c1d1b059e35adca53e23a129edbb843",
+    "owner": "0x43F3325CE07720bf3870FEd0063f54E3EfDAAAe3",
+    "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
+    "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
+  },
+  "bond": {
+    "address": "0x8d7d9648281c4b3922b681633de3c8292287aa4e",
+    "id": "0.0.11731452",
+    "deployTx": "0xc499f9fcf79fdfd3d70bcf54147232ab069614a9d5dbe5851ebc406ace493546",
+    "token": "0.0.429274",
+    "payout": "50000",
+    "withdrawDelay": 86400,
+    "fundTx": "0.0.11699103@1796402617.006365494"
+  },
+  "migrated": {
+    "at": "2026-12-04T16:44:01.640Z",
+    "moved": {
+      "0.0.15058": "600000000",
+      "0.0.5449": "4229295"
+    }
   }
 }

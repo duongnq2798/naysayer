@@ -6,8 +6,11 @@ export const CONFIG = {
   hashscan: HEDERA_TESTNET.hashscan,
   verdictsTopic: process.env.NEXT_PUBLIC_VERDICTS_TOPIC ?? "0.0.11727107",
   booksTopic: process.env.NEXT_PUBLIC_BOOKS_TOPIC ?? "0.0.11727108",
-  vaultId: process.env.NEXT_PUBLIC_VAULT_ID ?? "0.0.11727096",
-  vaultAddress: process.env.NEXT_PUBLIC_VAULT_ADDRESS ?? "0xd54245307da35eeff1786570f344fb2b1358779a",
+  vaultId: process.env.NEXT_PUBLIC_VAULT_ID ?? "0.0.11731441",
+  vaultAddress: process.env.NEXT_PUBLIC_VAULT_ADDRESS ?? "0x0ad092f2098a4375e29e10546c2aefee1236f96c",
+  vaultV1Id: "0.0.11727096",
+  bondId: "0.0.11731452",
+  bondAddress: "0x8d7d9648281c4b3922b681633de3c8292287aa4e",
   signer: "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94",
   naysayerAccount: "0.0.11699103",
   /** Accounts we own. Their payments are internal and never revenue. */

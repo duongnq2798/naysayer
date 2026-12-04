@@ -14,6 +14,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const aggregatorAbi = parseAbi([
   "function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
 ]);
+const erc20BalanceAbi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
 const quoterAbi = parseAbi([
   "function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96)) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)",
 ]);
@@ -161,6 +162,16 @@ export async function runChecks(it: Intent, overrides: MandateOverrides = {}): P
       add(reason, "VAULT_PREVIEW", allowed, allowed ? "vault mandate: all on-chain checks pass" : `vault mandate refused (code ${reason})`);
     } catch (e) {
       add(Reason.FEED_INVALID, "VAULT_PREVIEW", false, `vault.preview call failed: ${(e as Error).message.slice(0, 120)}`);
+    }
+    // The vault must actually hold what it is about to spend. Found the hard way: ruling 24 was GRANTED for a swap
+    // the vault could not fund, the swap failed on chain, and Naysayer's bond paid the executor.
+    try {
+      const bal = BigInt(
+        (await call.readContract({ address: it.tokenIn as Address, abi: erc20BalanceAbi, functionName: "balanceOf", args: [it.vault as Address] })) as bigint,
+      );
+      add(Reason.SWAP_FAILED, "VAULT_BALANCE", bal >= it.amountIn, `vault holds ${bal} of the token it would spend, needs ${it.amountIn}`);
+    } catch {
+      add(Reason.SWAP_FAILED, "VAULT_BALANCE", false, "could not read the vault's balance; refusing to rule on a trade we cannot confirm is funded");
     }
   } else {
     const ti = m.tokens[it.tokenIn];

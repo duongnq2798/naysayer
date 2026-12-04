@@ -42,6 +42,9 @@ export const NAYSAYER_DEPLOYMENT = {
   bond: { id: "0.0.11731452", address: "0x8d7d9648281c4b3922b681633de3c8292287aa4e" as Address, payoutAtomic: "50000" },
   topics: { verdicts: "0.0.11727107", books: "0.0.11727108" },
   verdictSigner: "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94" as Address,
+  /** ERC-8004 identity on Hedera testnet (IdentityRegistry 0x8004A818…BD9e, contract 0.0.7919997). */
+  identity: { registry: "0x8004A818BFB912233c491871b3d84c89A494BD9e" as Address, chain: "eip155:296", agentId: "265" },
+  ens: "naysayer.eth",
   payTo: "0.0.11699103",
   builderAccounts: ["0.0.11699103", "0.0.11699113", "0.0.11699114"],
 } as const;

@@ -227,10 +227,36 @@ app.get("/.well-known/agent.json", (c) =>
     verdictSigner: signer.address,
     topics,
     vault: deployments.vault ?? null,
-    ens: process.env.ENS_NAME ?? null,
+    ens: deployments.ens,
+    identity: { standard: "ERC-8004", ...deployments.identity },
+    bond: deployments.bond,
     reasons: Object.fromEntries(Object.entries(Reason).map(([k, v]) => [v, k])),
   }),
 );
+
+// ERC-8004 registration file: the agentURI stored in the IdentityRegistry points here.
+app.get("/.well-known/agent-registration.json", (c) => {
+  const base = process.env.PUBLIC_API_URL ?? new URL(c.req.url).origin;
+  return c.json({
+    type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+    name: "NAYSAYER",
+    description:
+      "The agent that gets paid to say no. Pre-trade rulings for autonomous agents: deterministic market and mandate checks plus a Claude critic that can only tighten, anchored on Hedera Consensus Service before payment and EIP-712 signed for on-chain enforcement.",
+    image: "https://naysayer.vercel.app/icon.svg",
+    services: [
+      { name: "web", endpoint: "https://naysayer.vercel.app" },
+      { name: "x402", endpoint: `${base}/v1/verdict`, price: { amount: PRICE.amount, asset: PRICE.asset, network: HEDERA_TESTNET.x402.network } },
+      { name: "agent-card", endpoint: `${base}/.well-known/agent.json` },
+      { name: "ENS", endpoint: deployments.ens },
+      { name: "MCP", endpoint: "npx naysayer-mcp", note: "stdio server published on npm; no hosted MCP endpoint" },
+    ],
+    x402Support: true,
+    active: true,
+    registrations: [{ agentId: Number(deployments.identity.agentId), agentRegistry: `${deployments.identity.chain}:${deployments.identity.registry}` }],
+    supportedTrust: ["crypto-economic"],
+    trust: { verdictSigner: signer.address, bond: deployments.bond, ledger: { verdicts: topics.verdicts, books: topics.books } },
+  });
+});
 
 app.get("/", (c) => c.text(`NAYSAYER guard API. POST /v1/verdict (x402, $0.01). Reason ${Reason.OK} = ${reasonName(0)}.`));
 

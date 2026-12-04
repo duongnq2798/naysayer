@@ -7,7 +7,7 @@
     "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
     "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
   },
-  "updatedAt": "2026-12-04T16:44:01.640Z",
+  "updatedAt": "2026-12-04T17:25:40.744Z",
   "topics": {
     "verdicts": "0.0.11727107",
     "books": "0.0.11727108"
@@ -86,5 +86,17 @@
       "0.0.15058": "600000000",
       "0.0.5449": "4229295"
     }
+  },
+  "identity": {
+    "standard": "ERC-8004",
+    "chain": "eip155:296",
+    "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "registry7930": "0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e",
+    "agentId": "265",
+    "agentURI": "https://naysayer-api.vercel.app/.well-known/agent-registration.json",
+    "owner": "0x43F3325CE07720bf3870FEd0063f54E3EfDAAAe3",
+    "registerTx": "0xf332a1008eb51dca6d9aff633e6e18dd0f9ec0e3a06616f939ef354b763acfef",
+    "ensKey": "agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][265]",
+    "ensTx": "0x5ae3adad8257f2919a98137e25bf93d3590bc0f4591669a91b6c81eeec0d1f6a"
   }
 }

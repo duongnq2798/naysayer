@@ -17,6 +17,9 @@ import { sepolia } from "viem/chains";
 import { normalize } from "viem/ens";
 import { IntentSchema, verdictDomain, verdictTypes, type IntentInput } from "@naysayer/core";
 
+/** ENSv2 Universal Resolver on Sepolia. */
+export const ENS_UNIVERSAL_RESOLVER_SEPOLIA = "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe" as const;
+
 export type Payer = { accountId: string; privateKey: string; keyType?: "ecdsa" | "ed25519" };
 
 export type AgentCard = {
@@ -90,10 +93,16 @@ export class Naysayer {
    */
   static async fromEns(name: string, opts: { payer: Payer; rpcUrl?: string }): Promise<Naysayer> {
     const client = createPublicClient({ chain: sepolia, transport: http(opts.rpcUrl ?? "https://ethereum-sepolia-rpc.publicnode.com") });
-    const url = await client.getEnsText({ name: normalize(name), key: "agent-endpoint[web]" });
+    const text = (key: string) => client.getEnsText({ name: normalize(name), key, universalResolverAddress: ENS_UNIVERSAL_RESOLVER_SEPOLIA });
+    const url = await text("agent-endpoint[web]");
     if (!url) throw new NaysayerError(`ENS name ${name} has no agent-endpoint[web] record`, 404);
     const ns = await Naysayer.connect(url, opts);
-    return new Naysayer(ns.card, opts.payer, `ens:${name} -> ${url}`);
+    // ENS is the trust anchor: the verdict signer published under the name must match the one the endpoint serves.
+    const signer = await text("naysayer.verdict-signer");
+    if (signer && signer.toLowerCase() !== ns.card.verdictSigner.toLowerCase()) {
+      throw new NaysayerError(`verdict signer mismatch: ENS says ${signer}, endpoint says ${ns.card.verdictSigner}`, 409);
+    }
+    return new Naysayer(signer ? { ...ns.card, verdictSigner: signer as Address } : ns.card, opts.payer, `ens:${name} -> ${url}${signer ? " (signer pinned by ENS)" : ""}`);
   }
 
   /** Pay $0.01 and get a verdict. Throws NaysayerError on 4xx/5xx (you are not charged on 400/503). */

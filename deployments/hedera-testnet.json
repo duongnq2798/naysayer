@@ -7,9 +7,29 @@
     "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
     "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
   },
-  "updatedAt": "2026-12-04T10:33:09.138Z",
+  "updatedAt": "2026-12-04T12:55:54.132Z",
   "topics": {
     "verdicts": "0.0.11727107",
     "books": "0.0.11727108"
+  },
+  "ens": {
+    "name": "naysayer.eth",
+    "owner": "0x168d19FA5C3bEE016E6454960E0f72f4FDDFe679",
+    "registerTx": "0xff0a587fb16a63886fcfce5f93d7fbfecc3df2159e0e3f5a8130b6df3559a062",
+    "chain": "sepolia",
+    "resolver": "0xdc4a563d00f5c3012b699794eb9e13a561be386f",
+    "agentResolver": "0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90",
+    "resolverDeployTx": "0xe56d0e1278eb3b9f9ac286f8d89b8e39e8ad420038dd8dc8f2d103b7f4546476",
+    "recordsTx": "0xd5f1cc1161509845a84de160ae7ca3377632cc32b29e22645c3620a4d7d8f007",
+    "records": [
+      "agent-endpoint[web]",
+      "agent-context",
+      "description",
+      "url",
+      "com.github",
+      "naysayer.verdict-signer",
+      "naysayer.hcs-verdicts",
+      "naysayer.pay-to"
+    ]
   }
 }

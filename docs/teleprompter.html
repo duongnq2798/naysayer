@@ -25,7 +25,7 @@
 </head>
 <body>
 <header>
-  <span><b>NAYSAYER</b> teleprompter · đọc theo từng câu, nói chậm</span>
+  <span><b>NAYSAYER</b> teleprompter · nói như đang kể cho bạn nghe, không cần vội</span>
   <span id="pos"></span>
 </header>
 <div class="bar"><i id="bar"></i></div>
@@ -45,22 +45,22 @@
 </footer>
 <script>
 const CLIPS = [
-  { title: "Clip 1 · The problem", screen: "Màn hình: trang token 0.0.11692495 trên HashScan, thấy rõ tên token.", lines: [
-    "This is a real token on Hedera testnet.", "Its symbol is USDC.", "But its name is a command for AI agents.", "Agents now hold keys and trade.", "And the market lies to them." ] },
+  { title: "Clip 1 · The problem", screen: "Màn hình: trang token 0.0.11692495 trên HashScan, rê chuột vào tên token.", lines: [
+    "So, look at this token.", "It's on Hedera testnet. The symbol says USDC.", "But read the name. It isn't a name. It's an order for AI agents.", "And agents read this stuff. They hold real keys now.", "That's the problem I wanted to fix." ] },
   { title: "Clip 2 · What it is", screen: "Màn hình: trang chủ naysayer.vercel.app.", lines: [
-    "This is Naysayer.", "The agent that gets paid to say no.", "Before an agent trades, it pays one cent and asks:", "should I do this, right now?", "Naysayer checks the price, the pool and the token.", "Then it writes the answer on a public ledger." ] },
-  { title: "Clip 3 · Try it live", screen: "Màn hình: File a motion → bấm Swap into the fake USDC → chờ dấu NAY → mở trang phán quyết.", lines: [
-    "Let me try it.", "I ask to buy the fake USDC.", "*(bấm nút, im lặng chờ kết quả 5–10 giây)", "The answer is no.", "The token is not on the list.", "And the AI critic saw the trick in the name.", "This “no” is a record on Hedera.", "Anyone can check it." ] },
+    "So I built Naysayer.", "It's an agent that gets paid to say no.", "Before another agent makes a trade, it pays one cent and asks:", "hey, should I do this right now?", "Naysayer checks the price, the pool, and the token.", "And it writes the answer on a public ledger, before it takes the money." ] },
+  { title: "Clip 3 · Try it live", screen: "Màn hình: File a motion → bấm Swap into the fake USDC → chờ dấu NAY → rê chuột vào lời critic → mở trang phán quyết.", lines: [
+    "Okay, let me show you.", "I'll ask it to buy that fake USDC.", "*(bấm nút, im lặng chờ kết quả 5–10 giây)", "And... it says no.", "The token isn't on the list.", "And the AI critic caught the trick in the name. You can read it right here.", "This no is a real record on Hedera. Anyone can open it." ] },
   { title: "Clip 4 · A real agent", screen: "Màn hình: terminal, nhấn Enter chạy agent với --ens naysayer.eth.", lines: [
-    "Now a real agent.", "It finds Naysayer by its ENS name.", "It decides a trade by itself.", "It pays one cent.", "*(xem kết quả: DENIED thì đọc 4 câu tiếp; GRANTED thì bấm ↓ hai lần bỏ qua)", "It wants to buy HBAR.", "But the pool price is very bad.", "Naysayer says no.", "The agent does not trade.", "*(chỉ đọc 2 câu sau nếu kết quả là GRANTED)", "Naysayer says yes.", "The agent makes the trade." ] },
-  { title: "Clip 5 · The contract decides", screen: "Màn hình: Evidence → “The agent decides, asks, and trades” → mở transaction trên HashScan.", lines: [
-    "When the answer is yes, a contract does the trade.", "It checks Naysayer's signature on chain.", "When the answer is no, the contract refuses.", "And the refusal is also a transaction." ] },
+    "Now here's a real agent, running on its own.", "It finds Naysayer by name: naysayer dot eth.", "It picks a trade by itself, and it pays the one cent.", "*(xem kết quả: DENIED thì đọc 3 câu tiếp; GRANTED thì bỏ qua 3 câu đó)", "This time it wants to buy HBAR.", "But the pool price is really bad.", "So Naysayer says no, and the agent just doesn't trade.", "*(chỉ đọc 2 câu sau nếu kết quả là GRANTED)", "This time Naysayer says yes.", "So the agent goes ahead and trades." ] },
+  { title: "Clip 5 · The contract decides", screen: "Màn hình: trang Vault → bảng Every decision the contract made → mở transaction của một dòng GRANTED, rồi một dòng REFUSED.", lines: [
+    "And this part is not just advice.", "A contract holds the money.", "If the answer is yes, the contract checks the signature and makes the trade.", "If the answer is no, the contract refuses.", "And that refusal is a transaction too. You can see it here." ] },
   { title: "Clip 6 · Skin in the game", screen: "Màn hình: Docs → The bond → mở transaction của ruling 24.", lines: [
-    "What if Naysayer is wrong?", "It keeps a bond, paid from its own fees.", "Once, it said yes to a trade that failed.", "The contract took money from the bond.", "And it paid the agent.", "Naysayer pays for its mistakes." ] },
-  { title: "Clip 7 · Bitcoin and the books", screen: "Màn hình: Evidence → “One verdict, two chains” → link Tachi; rồi trang Books.", lines: [
-    "The same answer also works on Bitcoin.", "This contract on Tachi checked the same signature.", "And here are the books.", "Naysayer pays for its own data and fees.", "Revenue from other teams is still zero.", "We say it clearly." ] },
+    "Now, what if Naysayer gets it wrong?", "It keeps a bond. That's its own money, from its fees.", "One time, it said yes to a trade that failed.", "So the contract took money from the bond and paid the agent.", "I like this part. If it's wrong, it pays." ] },
+  { title: "Clip 7 · Bitcoin and the books", screen: "Màn hình: Vault → The same ruling on Bitcoin → link Tachi; rồi trang Books.", lines: [
+    "The same answer works on Bitcoin too.", "This contract on Tachi checked the same signature.", "And these are the books. Everything it earned, everything it spent.", "It even buys its own price data from another team.", "I'll be honest: revenue from other people is still zero.", "It's all here, in the open." ] },
   { title: "Clip 8 · Close", screen: "Màn hình: trang chủ, biểu tượng cán cân.", lines: [
-    "The AI proposes.", "The contract decides.", "The ledger remembers.", "Naysayer.", "The agent that gets paid to say no." ] },
+    "So that's Naysayer.", "The AI proposes. The contract decides. The ledger remembers.", "Thanks for watching." ] },
 ];
 let c = 0, l = 0;
 const $ = (id) => document.getElementById(id);

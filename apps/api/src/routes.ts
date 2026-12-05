@@ -55,7 +55,8 @@ const als = new AsyncLocalStorage<ReqStore>();
 // Blocky402 is a public x402 facilitator for Hedera that also runs a discovery catalogue ("bazaar"): paid endpoints
 // that declare the bazaar extension and settle through it are listed for other agents to find.
 const FACILITATOR_URL = process.env.X402_FACILITATOR ?? "https://api.testnet.blocky402.com";
-const facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_URL });
+// Two facilitators: Blocky402 first (directory listing), x402.org as a fallback if Blocky402 cannot be reached.
+const facilitator = [new HTTPFacilitatorClient({ url: FACILITATOR_URL }), new HTTPFacilitatorClient({ url: HEDERA_TESTNET.x402.facilitator })];
 const resourceServer = new x402ResourceServer(facilitator)
   .register(HEDERA_TESTNET.x402.network, new ExactHederaScheme())
   .registerExtension(bazaarResourceServerExtension)

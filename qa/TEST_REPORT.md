@@ -62,6 +62,18 @@ Each row is a real transaction; links are in [`docs/EVIDENCE.md`](../docs/EVIDEN
 | 19 | Naysayer buys a second price over x402 from a third party | Ruling 26 (granted): paid 0.005 USDC, Chainlink vs feed 16 bps apart, cost line on books seq 35 |
 | 20 | ERC-8004 identity + ENSIP-25 | Registered as agentId 265 on Hedera testnet; `tokenURI` returns our registration file; the ENS record resolves to "1" |
 
+| 21 | Listed in the Blocky402 x402 directory; payment through the new facilitator | Paid ruling seq 27 in 5.1 s, HCS before payment; the endpoint appears in `/discovery/resources` |
+
+### Web quality (Lighthouse, mobile profile, one run each against the public site, 2026-12-05)
+| Page | Performance | Accessibility | Best practices | SEO | CLS |
+|---|---:|---:|---:|---:|---:|
+| `/` | 90 | 100 | 100 | 100 | 0 |
+| `/docs` | 97 | 100 | 100 | 100 | 0 |
+| `/books` | 97 | 100 | 100 | 100 | 0 |
+| `/ruling/22` | 96 | 100 | 100 | 100 | 0 |
+
+Home page: LCP 1.4 s, total blocking time 370 ms. Single runs on a busy laptop, not a median of three; `/evidence` and `/integrate` were not measured.
+
 ## 3. Negative tests against the public API
 
 Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:
@@ -89,7 +101,7 @@ Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:
 - No load or concurrency testing. The rate limiter is in-memory and does nothing useful on serverless.
 - `SETTLE_FAILED` path (facilitator fails after the ruling is anchored) has code but was never triggered.
 - HCS outage path (503, no charge) was not exercised against a real outage.
-- No automated browser tests, no accessibility audit (axe), no Lighthouse run, no dark theme.
+- No automated browser tests and no dark theme. Accessibility was checked only by Lighthouse (see above), not by a manual keyboard or screen-reader pass.
 - SDK CLI was typechecked but not run. The MCP server was run once, against the local API, not the public one.
 - Cooldown and daily cap were tested in Foundry only, not on Hedera.
 - ED25519 payer keys were not tested (all our accounts are ECDSA).

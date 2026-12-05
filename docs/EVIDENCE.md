@@ -90,6 +90,14 @@ How this run was set up, plainly: we drained the vault to 1 WHBAR on purpose to 
 
 The feed is another team's service: if it is down, the ruling says "second price source unavailable" and rests on Chainlink alone. It is bought only when every other check has passed, and one purchase is reused for 60 seconds.
 
+## Listed where agents look for paid services
+| What | Link |
+|---|---|
+| Naysayer's paid endpoint in the Blocky402 x402 directory ("bazaar") for Hedera, with its input schema and price | `curl https://api.testnet.blocky402.com/discovery/resources` → `https://naysayer-api.vercel.app/v1/verdict` |
+| First paid ruling settled through the Blocky402 facilitator (fee payer `0.0.7162784`) | [HCS seq 27](https://hashscan.io/testnet/topic/0.0.11727107/message/27) · payment `0.0.7162784@1796431898.000055637` |
+
+Rulings before seq 27 settled through the x402.org facilitator (fee payer `0.0.9185802`).
+
 ## On-chain identity
 | What | Link |
 |---|---|

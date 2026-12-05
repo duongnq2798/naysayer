@@ -119,7 +119,7 @@ Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). T
 **Hedera** (Smartest DeFi Agent, Most Profitable Agent)
 - `NaysayerVault` on Hedera testnet: [`contracts/src/NaysayerVault.sol`](contracts/src/NaysayerVault.sol). HTS tokens through their ERC-20 facades, HTS precompile `0x167` for association, swaps through SaucerSwap V2, Chainlink oracle.
 - Hedera Consensus Service as the public record: [`packages/guard/src/ledger.ts`](packages/guard/src/ledger.ts), schemas in [`packages/core/src/hcs.ts`](packages/core/src/hcs.ts).
-- x402 payments on `hedera:testnet` with `@x402/hono` and `@x402/hedera`: [`apps/api/src/routes.ts`](apps/api/src/routes.ts).
+- x402 payments on `hedera:testnet` with `@x402/hono` and `@x402/hedera`, settled through the Blocky402 facilitator and listed in its discovery directory via the x402 bazaar extension: [`apps/api/src/routes.ts`](apps/api/src/routes.ts).
 - The treasury agent: [`apps/agent/src/run.ts`](apps/agent/src/run.ts).
 - Naysayer buying its own data over x402: [`apps/api/src/data.ts`](apps/api/src/data.ts). ERC-8004 identity: agentId 265.
 - On "Most Profitable": the books are real and public, and today they show no outside revenue. We report that as it is.

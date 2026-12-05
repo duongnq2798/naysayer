@@ -65,6 +65,9 @@ importers:
       '@x402/core':
         specifier: ^2.33.0
         version: 2.33.0
+      '@x402/extensions':
+        specifier: ^2.33.0
+        version: 2.33.0(ethers@6.16.0)(typescript@5.9.3)
       '@x402/fetch':
         specifier: ^2.33.0
         version: 2.33.0

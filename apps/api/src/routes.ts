@@ -14,6 +14,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { waitUntil } from "@vercel/functions";
+import { bazaarResourceServerExtension, declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { z } from "zod";
 import { makeSecondPrice } from "./data.js";
 import { HEDERA_TESTNET, IntentSchema, NAYSAYER_DEPLOYMENT, Reason, idToAddress, reasonName } from "@naysayer/core";
@@ -51,9 +52,13 @@ const guardCfg = {
 type ReqStore = { payer?: string; verdict?: GuardVerdict };
 const als = new AsyncLocalStorage<ReqStore>();
 
-const facilitator = new HTTPFacilitatorClient({ url: process.env.X402_FACILITATOR ?? HEDERA_TESTNET.x402.facilitator });
+// Blocky402 is a public x402 facilitator for Hedera that also runs a discovery catalogue ("bazaar"): paid endpoints
+// that declare the bazaar extension and settle through it are listed for other agents to find.
+const FACILITATOR_URL = process.env.X402_FACILITATOR ?? "https://api.testnet.blocky402.com";
+const facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_URL });
 const resourceServer = new x402ResourceServer(facilitator)
   .register(HEDERA_TESTNET.x402.network, new ExactHederaScheme())
+  .registerExtension(bazaarResourceServerExtension)
   .onAfterVerify(async (ctx) => {
     const s = als.getStore();
     if (s && ctx.result.payer) s.payer = ctx.result.payer;
@@ -106,6 +111,51 @@ app.use(
         accepts: [{ scheme: "exact", price: PRICE, network: HEDERA_TESTNET.x402.network, payTo: PAY_TO, maxTimeoutSeconds: 120 }],
         description: "NAYSAYER pre-trade verdict: deterministic checks + Claude critic, anchored on Hedera HCS, EIP-712 signed",
         mimeType: "application/json",
+        extensions: {
+          ...declareDiscoveryExtension({
+            bodyType: "json",
+            input: {
+              intent: {
+                kind: "SWAP_EXACT_IN",
+                tokenIn: "0x0000000000000000000000000000000000003ad2",
+                tokenOut: "0x0000000000000000000000000000000000001549",
+                amountIn: "100000000",
+                minAmountOut: "48000",
+                target: "0x0000000000000000000000000000000000159398",
+                deadline: 1900000000,
+                memo: "why the agent wants this trade",
+              },
+            },
+            inputSchema: {
+              type: "object",
+              required: ["intent"],
+              properties: {
+                intent: {
+                  type: "object",
+                  required: ["kind", "tokenIn", "amountIn", "target", "deadline"],
+                  properties: {
+                    kind: { type: "string", enum: ["SWAP_EXACT_IN", "TRANSFER"] },
+                    tokenIn: { type: "string", description: "EVM address of the token spent (Hedera long-zero form)" },
+                    tokenOut: { type: "string", description: "EVM address of the token bought (swap only)" },
+                    amountIn: { type: "string", description: "amount in smallest units" },
+                    minAmountOut: { type: "string", description: "minimum acceptable output, smallest units" },
+                    target: { type: "string", description: "router (swap) or recipient (transfer)" },
+                    deadline: { type: "integer", description: "unix seconds" },
+                    memo: { type: "string", description: "the agent's stated reason; treated as untrusted" },
+                  },
+                },
+              },
+            },
+            output: {
+              example: {
+                granted: false,
+                reasonName: "TOKEN_NOT_ALLOWLISTED",
+                explanation: "DENIED (TOKEN_NOT_ALLOWLISTED): A token is not on the mandate's allowlist (checked by token ID, never by name).",
+                hcs: { topic: "0.0.11727107", seq: 22, url: "https://hashscan.io/testnet/topic/0.0.11727107/message/22" },
+              },
+            },
+          }),
+        },
       },
     } as any,
     resourceServer,
@@ -199,7 +249,7 @@ app.get("/v1/health", async (c) => {
   return c.json({
     ok: true,
     network: HEDERA_TESTNET.x402.network,
-    facilitator: HEDERA_TESTNET.x402.facilitator,
+    facilitator: FACILITATOR_URL,
     topics,
     vault: deployments.vault?.address ?? null,
     signer: signer.address,

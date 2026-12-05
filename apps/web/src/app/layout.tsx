@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "/", label: "Docket" },
+  { href: "/vault", label: "Vault" },
   { href: "/books", label: "Books" },
   { href: "/evidence", label: "Evidence" },
   { href: "/docs", label: "Docs" },
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="stamp-voice text-[22px] tracking-wide text-ink sm:text-[26px]" aria-label="Naysayer home">
               NAY<span className="text-nay">/</span>SAYER
             </Link>
-            <nav aria-label="Main" className="flex text-[13px] sm:gap-2 sm:text-[14px]">
+            <nav aria-label="Main" className="flex min-w-0 overflow-x-auto whitespace-nowrap text-[13px] sm:gap-2 sm:text-[14px]">
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href} className={`rounded px-1.5 py-1.5 text-muted hover:bg-surface-2 hover:text-ink sm:px-2 ${n.href === "/" ? "hidden sm:block" : ""}`}>
                   {n.label}

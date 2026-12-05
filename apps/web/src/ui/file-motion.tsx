@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CONFIG } from "@/lib/hcs";
 
-type Result = {
+export type Result = {
   granted: boolean;
   reasonName: string;
   explanation: string;
@@ -21,6 +21,14 @@ const PRESETS = [
 
 const pretty = (n: string) => n.replaceAll("_", " ").toLowerCase();
 
+/** Files one preset motion with the guard and returns the ruling it wrote to the ledger. */
+export async function fileMotion(preset: string): Promise<Result> {
+  const r = await fetch(`${CONFIG.apiUrl}/v1/demo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ preset }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error ?? `the guard responded ${r.status}`);
+  return j as Result;
+}
+
 /**
  * The page's one hands-on action: pick a motion and have it ruled on for real.
  * Free demo rulings (labelled as such on the ledger); the phases shown are the phases that happened.
@@ -35,10 +43,7 @@ export function FileMotion() {
     setResult(null);
     setError(null);
     try {
-      const r = await fetch(`${CONFIG.apiUrl}/v1/demo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ preset }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? `the guard responded ${r.status}`);
-      setResult(j as Result);
+      setResult(await fileMotion(preset));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -80,7 +85,15 @@ export function FileMotion() {
             No ruling: {error}
           </p>
         )}
-        {result && (
+        {result && <RulingResult result={result} tail="it appears in the docket below within a few seconds" />}
+      </div>
+    </section>
+  );
+}
+
+/** One ruling as the guard returned it: verdict, each check, the critic's words and the ledger link. */
+export function RulingResult({ result, tail }: { result: Result; tail?: string }) {
+  return (
           <div className="is-new grid gap-4 rounded-lg border border-ink bg-surface p-5 sm:grid-cols-[1fr_auto]">
             <div className="min-w-0">
               <p className="text-[18px] font-medium">
@@ -110,15 +123,12 @@ export function FileMotion() {
                 <a className="underline underline-offset-2" href={`/ruling/${result.hcs.seq}`}>
                   open the shareable ruling page
                 </a>{" "}
-                · it appears in the docket below within a few seconds
+                {tail ? `· ${tail}` : null}
               </p>
             </div>
             <div className="self-center justify-self-center sm:pr-2">
               {result.granted ? <span className="stamp stamp-granted stamp-voice text-[34px]">Granted</span> : <span className="stamp stamp-voice text-[64px]">Nay</span>}
             </div>
           </div>
-        )}
-      </div>
-    </section>
   );
 }

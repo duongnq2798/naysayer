@@ -32,6 +32,9 @@ What the TypeScript tests cover:
 
 Gas (Foundry report): vault `execute` median 47,542, max 200,547 with mock tokens. On Hedera a granted swap through SaucerSwap used 983,486 gas (HTS calls are expensive).
 
+### Smoke test of the public deployment
+`pnpm smoke` (`scripts/smoke.ts`) checks the live API and web app in one run: health, the agent card and ERC-8004 registration file, the 402 challenge (price and bazaar extension), 400 on malformed input, the demo endpoint's preset guard, one free demo ruling that must be denied for the fake USDC and then be found on the Mirror Node, the Blocky402 directory listing, nine web routes, and live ENS resolution. Last run 2026-12-05: **17 of 17 passed** (ruling 28).
+
 ## 2. End-to-end tests on live testnets
 
 Each row is a real transaction; links are in [`docs/EVIDENCE.md`](../docs/EVIDENCE.md).
@@ -101,7 +104,7 @@ Run with curl against `https://naysayer-api.vercel.app/v1/verdict`:
 - No load or concurrency testing. The rate limiter is in-memory and does nothing useful on serverless.
 - `SETTLE_FAILED` path (facilitator fails after the ruling is anchored) has code but was never triggered.
 - HCS outage path (503, no charge) was not exercised against a real outage.
-- No automated browser tests and no dark theme. Accessibility was checked only by Lighthouse (see above), not by a manual keyboard or screen-reader pass.
+- No automated browser tests (the smoke test fetches pages but does not drive a browser). The dark theme was checked by eye on the home page only. Accessibility was checked only by Lighthouse (see above), not by a manual keyboard or screen-reader pass.
 - SDK CLI was typechecked but not run. The MCP server was run once, against the local API, not the public one.
 - Cooldown and daily cap were tested in Foundry only, not on Hedera.
 - ED25519 payer keys were not tested (all our accounts are ECDSA).

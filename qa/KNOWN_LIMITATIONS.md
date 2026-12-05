@@ -36,7 +36,7 @@ What is real, what is partial, and what is missing, as of 2026-12-04.
 - No monitoring, alerting or CI pipeline.
 
 ## Web app
-- English only, light theme only.
+- English only. Light theme by default with a dark toggle; the dark theme was checked by eye on the home page only.
 - Lighthouse was run once per page on four pages (scores in the test report); no manual keyboard or screen-reader pass.
 - Evidence rows on the Evidence page are written by hand from real transactions; the planned generator script does not exist yet.
 

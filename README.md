@@ -158,6 +158,7 @@ pnpm install
 cd contracts && forge test          # 37 tests
 pnpm --filter @naysayer/core test   # 3 tests
 pnpm --filter @naysayer/guard test  # 4 tests
+pnpm smoke                          # 17 checks against the live API and web app
 ```
 
 To run against the live deployment you only need a funded Hedera testnet account (see "Use it from your agent"). To deploy your own copy, copy `.env.example` to `.env`, fill in testnet keys, and run the scripts in `scripts/` in order (`01-accounts.ts` … `11-tachi-gate.ts`); each script's header says what it does. `pnpm api` starts the Guard API locally on port 8787.

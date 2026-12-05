@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { CONFIG } from "@/lib/hcs";
+import { ThemeToggle } from "@/ui/theme-toggle";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://naysayer.vercel.app"),
@@ -22,7 +23,11 @@ const NAV = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Apply a remembered theme before first paint, so the page never flashes the wrong one. */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(localStorage.getItem("naysayer-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}' }} />
+      </head>
       <body>
         {/* Proof line: where the guarantee lives, with a link to check it. */}
         <div className="mono border-b border-line bg-surface-2 px-4 py-1 text-[12px] leading-4 text-muted sm:px-6">
@@ -37,8 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
         <header className="sticky top-0 z-10 border-b border-line bg-bg">
-          <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link href="/" className="stamp-voice text-[22px] tracking-wide text-ink sm:text-[26px]" aria-label="Naysayer home">
+          <div className="mx-auto flex max-w-[72rem] items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
+            <Link href="/" className="stamp-voice mr-auto text-[22px] tracking-wide text-ink sm:text-[26px]" aria-label="Naysayer home">
               NAY<span className="text-nay">/</span>SAYER
             </Link>
             <nav aria-label="Main" className="flex min-w-0 overflow-x-auto whitespace-nowrap text-[13px] sm:gap-2 sm:text-[14px]">
@@ -48,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </Link>
               ))}
             </nav>
+            <ThemeToggle />
           </div>
         </header>
         <main className="mx-auto max-w-[72rem] px-4 pb-24 sm:px-6">{children}</main>

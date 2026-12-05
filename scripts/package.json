@@ -11,7 +11,8 @@
     "5:decisions": "tsx 05-first-decisions.ts both",
     "day1": "pnpm 1:accounts && pnpm 2:vault && pnpm 3:topics && pnpm 4:fund && pnpm 5:decisions",
     "6:paid": "tsx 06-paid-verdict.ts",
-    "7:mcp": "tsx 07-mcp-smoke.ts"
+    "7:mcp": "tsx 07-mcp-smoke.ts",
+    "smoke": "tsx smoke.ts"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "^2.91.0",

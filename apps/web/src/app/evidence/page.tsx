@@ -37,7 +37,7 @@ const moments = [
 
 const limits = [
   ["Testnet only.", "Everything here runs on Hedera testnet with faucet tokens. Nothing has been audited."],
-  ["No outside revenue yet.", "Every payment so far came from accounts we own. They are tagged builder and excluded from revenue."],
+  ["Outside revenue is cents, not demand.", "A handful of accounts we do not control have paid for rulings; the live count is on the Books page. Payments from accounts we own are tagged builder and excluded. This is test money and it does not show product demand."],
   ["The critic is optional and can only tighten.", "If the Claude API is down, rulings are deterministic-only and say so. No code path lets the critic turn a denial into a grant (property-tested)."],
   ["The vault trusts one signer.", "The contract verifies Naysayer’s EIP-712 signature and the intent hash. It does not verify HCS inclusion on chain; the HCS sequence number is inside the signed message so anyone can check it."],
   ["The bond is small and covers one failure.", "It pays a fixed 0.05 USDC when a granted swap fails on a covered vault. It does not cover a bad price that still executes, and it holds cents, not dollars."],

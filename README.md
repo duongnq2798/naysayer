@@ -65,7 +65,7 @@ Every row links to a transaction in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Naysayer paying for its own mistake**: it granted a swap the vault could not fund, the swap failed, and its bond paid the agent 0.05 USDC on chain.
 - **One verdict, two chains**: the same ruling bought on Hedera was enforced by a contract on Bitcoin Signet, once granted and once denied, with the Hedera ledger number in the Bitcoin-side event.
 
-Honest numbers: **external revenue is $0.00**. Every payment so far came from our own test accounts. The Books page says so.
+Honest numbers: As of Dec 6, 2026 (13:48 UTC) the books show **12 paid rulings from 3 accounts we do not control, $0.12 of testnet USDC**: `0.0.11735107` (9 rulings), `0.0.11744463` (2) and `0.0.11762309` (1; an acquaintance of the builder, paying from their own wallet). We do not know who the first two are; they found the service on their own. Payments from our own test accounts ($0.21) are tagged and not counted. The first outside payment arrived on Dec 5 at 15:14 UTC, after the demo video was recorded, so the video still says zero. The live figure is on the [Books page](https://naysayer.vercel.app/books).
 
 ## How the treasury agent decides
 
@@ -85,7 +85,7 @@ On testnet it has done both: it bought nothing when the pool was 98% off the ora
 - **Margin per ruling, on paper:** roughly half a cent to one cent, before hosting.
 - **Books:** every revenue and cost line is a message on HCS topic `0.0.11727108`, shown on the app's Books page with links to each payment.
 - **Inputs it pays for on chain:** a second HBAR price bought over x402 from a third-party feed (0.005 USDC per purchase, reused for 60 seconds, bought only when a ruling would otherwise be granted), and Hedera network fees for every ledger entry. Both are paid from the same account that receives the fees.
-- **Where it stands:** revenue from outside callers is **$0.00**. All payments so far are from our own test accounts, tagged `builder` and excluded. The unit economics are untested against real demand.
+- **Where it stands:** outside revenue is **$0.12** from 3 payers against **$0.11** of recorded costs (model inference at list price plus the price data Naysayer buys), so the books are about **+$0.007**. Hedera network fees are paid in HBAR and shown separately on the Books page; they are not in that cost figure. This is test money and a dozen calls: it shows the loop closes, not that there is demand.
 
 ## Use it from your agent
 
@@ -123,7 +123,7 @@ Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). T
 - x402 payments on `hedera:testnet` with `@x402/hono` and `@x402/hedera`, settled through the Blocky402 facilitator and listed in its discovery directory via the x402 bazaar extension: [`apps/api/src/routes.ts`](apps/api/src/routes.ts).
 - The treasury agent: [`apps/agent/src/run.ts`](apps/agent/src/run.ts).
 - Naysayer buying its own data over x402: [`apps/api/src/data.ts`](apps/api/src/data.ts). ERC-8004 identity: agentId 265.
-- On "Most Profitable": the books are real and public, and today they show no outside revenue. We report that as it is.
+- On "Most Profitable": the books are real and public. They show $0.12 from 3 outside payers (12 rulings) and $0.21 from our own accounts, which is not counted. Every line links to its transaction on HashScan.
 
 **ENS** (AI agents with ENSv2)
 - `naysayer.eth` is registered on ENSv2 Sepolia and carries the agent's records: `agent-endpoint[web]` (ENSIP-26), `agent-context`, the verdict signer, the HCS topic and the pay-to account. Script: [`scripts/09-ens.ts`](scripts/09-ens.ts).
@@ -191,7 +191,7 @@ To run against the live deployment you only need a funded Hedera testnet account
 
 ## Honest limits
 
-Testnet only, nothing audited, no outside revenue yet, one oracle, one signer key, and settlement through a third-party x402 facilitator. The full list is in [`qa/KNOWN_LIMITATIONS.md`](qa/KNOWN_LIMITATIONS.md) and on the app's Evidence page.
+Testnet only, nothing audited, outside revenue of twelve cents, one oracle, one signer key, and settlement through a third-party x402 facilitator. The full list is in [`qa/KNOWN_LIMITATIONS.md`](qa/KNOWN_LIMITATIONS.md) and on the app's Evidence page.
 
 ## License
 

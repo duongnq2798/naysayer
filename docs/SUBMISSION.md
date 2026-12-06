@@ -33,7 +33,7 @@ Trading agents now hold keys, and the market already lies to them: on Hedera tes
 *Where:* `contracts/src/NaysayerVault.sol`, `packages/guard/src/ledger.ts`, `apps/api/src/routes.ts`, `apps/agent/src/run.ts`. Vault `0.0.11731441` (v2; the first deployment was `0.0.11727096`), topics `0.0.11727107` (verdicts) and `0.0.11727108` (books).
 *Its own inputs, paid on chain:* before granting, Naysayer buys a second HBAR price over x402 from a third-party feed (`apps/api/src/data.ts`) and pays Hedera network fees for every ledger write, all from the account that receives its fees. It also bonds part of its revenue (`NaysayerBond` `0.0.11731452`) and has paid out once. Identity: ERC-8004 agentId 265 on Hedera testnet.
 *Discoverable by other agents:* listed in the Blocky402 x402 directory for Hedera (bazaar extension), registered in ERC-8004, and resolvable as `naysayer.eth`.
-*Honest note for "Most Profitable":* the books are public and currently show $0.00 from outside callers.
+*For "Most Profitable":* the books are public. As of Dec 6 they show $0.12 from 3 outside payers (12 rulings) against $0.11 of recorded costs; $0.21 from our own accounts is not counted.
 *Feedback (builder to adjust):* HCS made the "record before settlement" idea simple. Pain points: gas estimation for HTS facade calls through the relay was too low and cost us a reverted transaction; hollow-account completion and token association are easy to get wrong; the Circle faucet only accepts the `0.0.x` form of an account.
 
 ### ENS

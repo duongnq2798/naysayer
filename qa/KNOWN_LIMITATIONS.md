@@ -3,7 +3,7 @@
 What is real, what is partial, and what is missing, as of 2026-12-04.
 
 ## Business reality
-- **External revenue is $0.00.** Every paid ruling so far was paid by an account we own (the customer and treasury test agents). They are tagged `builder` and excluded from revenue. No other team has integrated yet.
+- **External revenue is $0.12 (Dec 6, 13:48 UTC): 12 paid rulings from 3 accounts we do not control.** One of the three is an acquaintance of the builder; we do not know who the other two are, and we have no evidence that any of them is an integrated product rather than someone trying the service. Payments from accounts we own (the customer and treasury test agents) are tagged `builder` and excluded.
 - **Inputs paid on chain:** a second price bought over x402 from a third-party feed, and Hedera network fees. Model inference, the largest cost, is still paid off chain in USD and booked as an estimate. The feed belongs to another hackathon team and may disappear; then rulings rest on one oracle and say so.
 - **Testnet prices are not market prices.** The SaucerSwap testnet pool we trade against prices HBAR about 47× above Chainlink. Our granted swap "made" USDC only because of that mispricing. We make no profitability claim.
 

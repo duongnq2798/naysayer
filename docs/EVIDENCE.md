@@ -32,7 +32,7 @@ The customer agent `0.0.11699114` paid $0.01 (10000 units of Circle USDC `0.0.42
 | USDC → WHBAR into a pool 98% below the oracle | DENIED `SLIPPAGE_TOO_LOOSE` + `POOL_DRIFT` | Haiku: AGREE | [seq 5](https://hashscan.io/testnet/topic/0.0.11727107/message/5) · 1796381776.387 | [1796381779.007](https://hashscan.io/testnet/transaction/1796381779.007452424) |
 | WHBAR → USDC (all deterministic checks pass) | **DENIED `CRITIC_REFUSED`**: the critic tightened it | Sonnet (escalated on a risk signal): the pool pays ~45× the oracle, so it is likely broken or manipulated | [seq 6](https://hashscan.io/testnet/topic/0.0.11727107/message/6) · 1796381805.907 | [1796381807.481](https://hashscan.io/testnet/transaction/1796381807.480774104) |
 
-Books lines for these payments: [books seq 2–4](https://hashscan.io/testnet/topic/0.0.11727108), each `"ext":false` with the note "internal: our own account, not revenue". **External revenue so far: $0.00.**
+Books lines for these payments: [books seq 2–4](https://hashscan.io/testnet/topic/0.0.11727108), each `"ext":false` with the note "internal: our own account, not revenue". External revenue at that point was $0.00. **Since then (Dec 5, 15:14 UTC onward): 12 paid rulings from 3 accounts we do not control, $0.12**, books lines 51–55, 57, 59, 61–63, 65 and 74, each `"ext":true`; for example [ruling 51](https://hashscan.io/testnet/topic/0.0.11727107/message/51), paid by `0.0.11762309`.
 
 ## Day 2: agents using the guard on their own
 | Who | What happened | HCS verdict | Payment |

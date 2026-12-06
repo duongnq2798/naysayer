@@ -65,7 +65,7 @@ Every row links to a transaction in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Naysayer paying for its own mistake**: it granted a swap the vault could not fund, the swap failed, and its bond paid the agent 0.05 USDC on chain.
 - **One verdict, two chains**: the same ruling bought on Hedera was enforced by a contract on Bitcoin Signet, once granted and once denied, with the Hedera ledger number in the Bitcoin-side event.
 
-Honest numbers: As of Dec 6, 2026 (13:48 UTC) the books show **12 paid rulings from 3 accounts we do not control, $0.12 of testnet USDC**: `0.0.11735107` (9 rulings), `0.0.11744463` (2) and `0.0.11762309` (1; an acquaintance of the builder, paying from their own wallet). We do not know who the first two are; they found the service on their own. Payments from our own test accounts ($0.21) are tagged and not counted. The first outside payment arrived on Dec 5 at 15:14 UTC, after the demo video was recorded, so the video still says zero. The live figure is on the [Books page](https://naysayer.vercel.app/books).
+Honest numbers: As of Dec 6, 2026 (13:48 UTC) the books show **12 paid rulings from 3 accounts we do not control, $0.12 of testnet USDC**: `0.0.11735107` (9 rulings), `0.0.11744463` (2) and `0.0.11762309` (1; an acquaintance of the builder, paying from their own wallet). We do not know who the first two are; they found the service on their own. Payments from our own test accounts ($0.21) are tagged and not counted. A thirteenth outside payment arrived at 13:51 UTC, so the Books page in the demo video shows $0.13 while the narration, written a few minutes earlier, says twelve cents. The live figure is on the [Books page](https://naysayer.vercel.app/books).
 
 ## How the treasury agent decides
 

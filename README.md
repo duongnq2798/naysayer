@@ -61,6 +61,7 @@ Every row links to a transaction in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Ledger first, money second**: in every paid ruling the HCS consensus time is about two seconds earlier than the payment's.
 - The **critic tightening** a trade that passed every deterministic check.
 - An **autonomous treasury agent** (Claude proposes, code sets the limits) that found Naysayer through ENS, paid, was told no, and did not trade.
+- The same agent, on a later run with the vault overweight HBAR: Claude proposed selling 2 WHBAR, Naysayer **granted** it ([ruling 50](https://hashscan.io/testnet/topic/0.0.11727107/message/50)) and the vault executed the swap ([tx](https://hashscan.io/testnet/transaction/0xe82fb3d02ca31a7e2f8c444d89e76370e62b75907cac5c8d4fffee7c67ced176), 2 WHBAR in, 2.758794 USDC out). Before that run the vault owner withdrew 4.1 USDC ([tx](https://hashscan.io/testnet/transaction/0x5e9cdd869c83b44430a85250b09cd3decc0bb76491340a13ae2a7bd642992ac8)); the agent chose the direction and size itself.
 - **Naysayer paying for its own mistake**: it granted a swap the vault could not fund, the swap failed, and its bond paid the agent 0.05 USDC on chain.
 - **One verdict, two chains**: the same ruling bought on Hedera was enforced by a contract on Bitcoin Signet, once granted and once denied, with the Hedera ledger number in the Bitcoin-side event.
 
@@ -128,6 +129,8 @@ Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). T
 - `naysayer.eth` is registered on ENSv2 Sepolia and carries the agent's records: `agent-endpoint[web]` (ENSIP-26), `agent-context`, the verdict signer, the HCS topic and the pay-to account. Script: [`scripts/09-ens.ts`](scripts/09-ens.ts).
 - ENS is the trust anchor, not a label: the SDK resolves the endpoint from the name and **pins the verdict signer from the ENS record** ([`packages/sdk/src/index.ts`](packages/sdk/src/index.ts)). The web app resolves the records live.
 - **ENSIP-25:** the name links to Naysayer's ERC-8004 identity (agentId 265 in the IdentityRegistry on Hedera testnet) through an `agent-registration[…][265]` record ([`scripts/17-identity.ts`](scripts/17-identity.ts)).
+- **A fleet under the name.** `treasury.naysayer.eth` (the autonomous treasury agent) and `customer.naysayer.eth` (the MCP customer agent) resolve through the Universal Resolver with their own records: role, Hedera account, vault and which guard they answer to. They have no registry entry: [`AgentFleetResolver`](contracts/src/ens/AgentFleetResolver.sol) (`0xd9b89f33d99347d89b483cf7c0f9c557e1f42316`) implements ENSIP-10 `resolve()`, so the parent's resolver answers for the subtree, and the parent's `naysayer.fleet` record lists the members. Script: [`scripts/18-ens-fleet.ts`](scripts/18-ens-fleet.ts).
+- **Delegated record rights.** The owner gave the treasury agent's own key the right to edit `treasury.naysayer.eth` and nothing else ([delegation](https://sepolia.etherscan.io/tx/0x8f3c9dd80f398ac5edf3b7fb65ddab7646bac7a2c2ffb55b09a881f60c8988bb)); the agent then wrote its own `naysayer.operator` record ([tx](https://sepolia.etherscan.io/tx/0xd62b4fbabb054c4fe02e599ae4135e882c9ec1ae039e1b2c6646cf1f9b1f01c1)), and its attempt to edit `naysayer.eth` is refused. This is our own per-name operator, not ENSv2's Enhanced Access Control. ENSIP-31 is not implemented: it does not say how to encode a Hedera-native token.
 - ENSv2's `PublicResolverV2` on Sepolia only authorises names known to the legacy NameWrapper, so we wrote and deployed a small resolver: [`contracts/src/ens/AgentRecordsResolver.sol`](contracts/src/ens/AgentRecordsResolver.sol).
 
 **Tachi** (Bitcoin Signet)
@@ -137,7 +140,7 @@ Install with `npm i naysayer` ([npm](https://www.npmjs.com/package/naysayer)). T
 ## Repository
 
 ```
-contracts/        Foundry: NaysayerVault (Hedera), NaysayerGate + tNAY (Tachi), AgentRecordsResolver (ENS), NaysayerBond, 37 tests
+contracts/        Foundry: NaysayerVault (Hedera), NaysayerGate + tNAY (Tachi), AgentRecordsResolver (ENS), NaysayerBond, AgentFleetResolver (ENS), 41 tests
 packages/core     reason codes, intent schema + EIP-712 hashing, pinned testnet IDs, HCS schemas, vault ABI
 packages/guard    checks, critic, tighten-only merge, HCS writer, verdict signer, the decide() pipeline
 packages/sdk      `naysayer`: connect by URL or ENS name, paid check(), signature verification, CLI
@@ -155,7 +158,7 @@ Requirements: Node 22+, pnpm 10, Foundry.
 
 ```bash
 pnpm install
-cd contracts && forge test          # 37 tests
+cd contracts && forge test          # 41 tests
 pnpm --filter @naysayer/core test   # 3 tests
 pnpm --filter @naysayer/guard test  # 4 tests
 pnpm smoke                          # 17 checks against the live API and web app

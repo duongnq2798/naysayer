@@ -1,6 +1,6 @@
 import { PageHead, Ext } from "@/ui/page-head";
 import { CONFIG } from "@/lib/hcs";
-import { ENS_NAME, resolveAgentRecords } from "@/lib/ens";
+import { ENS_NAME, resolveAgentRecords, resolveFleet } from "@/lib/ens";
 
 export const revalidate = 60;
 
@@ -17,7 +17,7 @@ function Code({ children }: { children: string }) {
 const h2 = "stamp-voice border-b-2 border-ink pb-2 text-[30px] sm:text-[38px]";
 
 export default async function Integrate() {
-  const ens = await resolveAgentRecords();
+  const [ens, fleet] = await Promise.all([resolveAgentRecords(), resolveFleet()]);
   const api = CONFIG.apiUrl || "https://<naysayer-api>";
   const sdk = `import { Naysayer } from "naysayer";
 
@@ -83,6 +83,31 @@ if (!v.granted) throw new Error("NAY: " + v.reasonName);  // v.hcs.url is the re
           </div>
         ))}
       </dl>
+      <h3 className="mt-8 text-[19px] font-medium">The fleet under the name</h3>
+      <p className="mt-2 max-w-[70ch] text-[16px]">
+        Agents that work with Naysayer live under it as subnames. The list comes from the <span className="mono text-[14px]">naysayer.fleet</span> record above, and each
+        name is resolved live through the Universal Resolver (ENSIP-10: the subnames have no registry entry of their own). The treasury agent holds the right to edit its
+        own name and nothing else: <span className="mono text-[14px]">naysayer.operator</span> was written by the agent&rsquo;s own key.
+      </p>
+      {fleet.length === 0 ? (
+        <p className="mono mt-3 text-[13px] text-nay-ink">could not resolve the fleet right now</p>
+      ) : (
+        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+          {fleet.map((a) => (
+            <div key={a.name} className="rounded-lg border border-line-strong bg-surface p-4">
+              <p className="mono text-[15px] font-medium">{a.name}</p>
+              <dl className="mt-2">
+                {a.records.map((r) => (
+                  <div key={r.key} className="border-t border-line py-2">
+                    <dt className="mono text-[12px] text-brass">{r.key}</dt>
+                    <dd className={r.key === "description" ? "text-[14px]" : "mono break-words text-[12.5px]"}>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      )}
       <h2 className={`${h2} mt-12`}>1 · What you need</h2>
       <ul className="mt-3 max-w-[70ch] list-disc space-y-1 pl-5 text-[16px]">
         <li>

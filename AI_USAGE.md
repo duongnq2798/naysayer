@@ -21,6 +21,9 @@ The model changed during the build: the first part of Dec 4 used Claude Opus 5.5
 
 What the AI was not allowed to do, and did not do: move real funds, enter secrets into outside services, create accounts, solve captchas, or submit the project. Those steps were done by the builder (see `docs/HUMAN_CONTRIBUTIONS.md`).
 
+## Dec 6 additions
+Claude Code wrote `AgentFleetResolver` and its tests, `scripts/18-ens-fleet.ts`, the fleet section of the Integrate page and the `/cases` page, and ran the Sepolia and Hedera testnet transactions for them. The builder asked for each of these and decided what to ship.
+
 ## Prompts and specs
 The specs Claude Code worked from are in `docs/` (`SPEC.md`, `PLAN.md`). The builder's instructions were given in conversation; the decisions that came out of them are listed in `docs/HUMAN_CONTRIBUTIONS.md`. Commit messages say when a commit was AI-assisted (`Co-Authored-By: Claude`).
 

@@ -14,7 +14,7 @@ Date: 2026-12-04. Every result below comes from a command that was actually run,
 | `@naysayer/guard` | `pnpm --filter @naysayer/guard test` | 4 passed |
 | TypeScript typecheck | `tsc --noEmit` in all 8 packages | no errors |
 
-Total: **37 contract tests and 7 TypeScript tests, 0 failures.**
+Total: **41 contract tests and 7 TypeScript tests, 0 failures.**
 
 What the contract tests cover:
 - **One test per refusal reason** in the vault: paused, not executor, token not allowlisted (the fake-USDC case), target not allowlisted, over trade cap, over daily cap with rollover at UTC midnight, feed stale, feed invalid (zero answer and a reverting feed), slippage too loose, cooldown, expired, replay (bad nonce), verdict missing, verdict invalid (wrong signer, wrong intent, too old), swap failed (router reverts: no funds move, allowance reset, nonce not consumed).

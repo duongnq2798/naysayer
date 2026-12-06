@@ -7,7 +7,7 @@
     "executor": "0x49fF6209921098AC48066701Caf80536e97429de",
     "signer": "0xd908646b42a8F77430c1E538Bf8C5cBa4C61Ac94"
   },
-  "updatedAt": "2026-12-04T17:25:40.744Z",
+  "updatedAt": "2026-12-06T12:39:17.554Z",
   "topics": {
     "verdicts": "0.0.11727107",
     "books": "0.0.11727108"
@@ -30,7 +30,16 @@
       "naysayer.verdict-signer",
       "naysayer.hcs-verdicts",
       "naysayer.pay-to"
-    ]
+    ],
+    "fleetResolver": "0xd9b89f33d99347d89b483cf7c0f9c557e1f42316",
+    "fleetDeployTx": "0x33e16ac64a18745699055fe8230373fbd79b0e2244f10af2993e191fb5e32982",
+    "fleet": [
+      "treasury.naysayer.eth",
+      "customer.naysayer.eth"
+    ],
+    "previousResolver": "0xd1d4b7d03ee56d799d16c069c0cdb0a54623ca90",
+    "delegateTx": "0xd62b4fbabb054c4fe02e599ae4135e882c9ec1ae039e1b2c6646cf1f9b1f01c1",
+    "treasuryOperator": "0x49fF6209921098AC48066701Caf80536e97429de"
   },
   "tachi": {
     "chain": "tachi:signet",

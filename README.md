@@ -163,6 +163,29 @@ pnpm smoke                          # 17 checks against the live API and web app
 
 To run against the live deployment you only need a funded Hedera testnet account (see "Use it from your agent"). To deploy your own copy, copy `.env.example` to `.env`, fill in testnet keys, and run the scripts in `scripts/` in order (`01-accounts.ts` … `11-tachi-gate.ts`); each script's header says what it does. `pnpm api` starts the Guard API locally on port 8787.
 
+### Tachi in detail (what is autonomous, what is mocked, security note)
+
+**Contracts on Tachi (Bitcoin Signet)**
+- `NaysayerGate`: `0xecdb36f2fd40e3d76a2409809326c2fc86c32de1` ([deploy](https://signet.tachibtcscan.com/tx/927f3cf7b9e210aaa7c471840e0e8f970c924817b7e02e724f7b9cae128239f6))
+- Test token `tNAY`: `0x8c2fd377bf8cf656a69f049400f7c827ef0d81f2` ([deploy](https://signet.tachibtcscan.com/tx/7f73e8c8a46645cce608c44c27615ee4dd35aa2c7cd4bc108b5da047cf4b640a))
+- Allowed action: [`Decision(true)`, 5 tNAY to the allowlisted payee](https://signet.tachibtcscan.com/tx/b8540b65ba0a12a3c7709923e24018f38a721e65f41fa4edf7323884cea5e9bc), ruling [HCS 13](https://hashscan.io/testnet/topic/0.0.11727107/message/13)
+- Rejected action: [`Decision(false, TARGET_NOT_ALLOWLISTED)`, 500 tNAY to a stranger](https://signet.tachibtcscan.com/tx/239ea534d07222c79315748b46ed82f85155ad579fd01d28f555f33763f9f288), ruling [HCS 14](https://hashscan.io/testnet/topic/0.0.11727107/message/14)
+
+**What runs on its own.** Naysayer decides each ruling without a human: it reads the gate's mandate from Tachi (`tachi_evmCall`), runs the checks, asks the Claude critic, writes the ruling to Hedera and signs it. The gate contract then enforces it on SatVM: it checks the signature, the intent hash and the ruling's age (600 s), and its own cap and payee list.
+
+**Where Tachi is used.** The enforcing contract and the token live on Tachi. Gas is paid in sats.
+
+**What is mocked or off chain.**
+- The asset is a test ERC-20 we deployed, because contracts on SatVM cannot hold native BTC. This shows enforcement, not a real DeFi action on Bitcoin.
+- The two Tachi requests were sent by a script with fixed intents ([`scripts/11-tachi-gate.ts`](scripts/11-tachi-gate.ts)), not by an LLM agent choosing its own trade. The LLM-driven treasury agent runs on Hedera.
+- The checks, the critic and the signing run off chain in the Naysayer API. The ruling's record is on Hedera, not on Bitcoin, and the ruling is paid for on Hedera.
+
+**Security note.**
+- *Key custody:* three separate keys. The gate's executor key and the Hedera account keys are in the builder's local `.env`. The verdict signer key is a dedicated key held only by the API (a Vercel environment variable). None is in the repository. There is no rotation or multisig yet.
+- *Spending controls:* enforced by the gate itself, whatever the ruling says: 100 tNAY per transfer, one allowlisted payee, one executor, rulings older than 600 s refused, each ruling bound to one intent hash.
+- *Trusted services:* the Naysayer API and its signer key, Hedera Consensus Service and the Mirror Node, the Tachi RPC, and Anthropic's API for the critic (if it is down, the fixed checks still decide).
+- *Known limits:* one signer key (if it leaks, forged "yes" rulings pass the signature check but still cannot exceed the gate's cap or payee list); the gate does not prove on chain that the ruling exists on Hedera; one mandate rule; nothing audited.
+
 ## Honest limits
 
 Testnet only, nothing audited, no outside revenue yet, one oracle, one signer key, and settlement through a third-party x402 facilitator. The full list is in [`qa/KNOWN_LIMITATIONS.md`](qa/KNOWN_LIMITATIONS.md) and on the app's Evidence page.
